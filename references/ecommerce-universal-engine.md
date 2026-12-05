@@ -1,82 +1,101 @@
-# 全类目电商一致性与实拍质感写死协议（v7.0 真实素材蒸馏版）
+# 全类目电商一致性与实拍质感写死协议（v8.0 全类目通用大师版）
 
-> 本协议从真实手机拍摄的带货视频与逐帧病理复盘中反推、验证而成，适用于全部电商品类。
+> 本协议基于海量真实电商带货视频与汽车工具灯、气球组装树、美妆香水、毛毡树等跨品类翻车病理逐帧复盘而成。
+> 解决的核心痛点：**换品类立刻外观突变、装配件变成抽象怪物、切镜头/换场景身份漂移、平台 Mismatch 扣分。**
 
 ---
 
 ## 一、全类目通用写死底层协议（任何品类 100% 强制执行）
 
+### 协议 0：反通用先验劫持与负向排除锁（Anti-Category-Prior Hijack）★★★ 换品类核心
+- **病理**：当你在提示词写品类词（如 `work light` / `balloon tree`）时，Muse 会优先激活模型预训练集里最泛滥的通用视觉先验（如修车默认画成大排横梁灯或粗手电筒；气球树默认画成光柱套游泳圈），直接无视你的参考图！
+- **写死规则**：
+  1. **L2 正向段物理别名重定义**：禁止仅用品类大词，必须拆解出其独特的物理结构定义（如将工作灯定义为 `a slim portable magnetic COB wand light with twin red cylindrical handles and rotatable twin-disc magnetic feet`；将气球树定义为 `a solid conical Christmas tree composed of tightly cascading tiers of pointed emerald-green foil balloon leaves stacked closely from floor to top`）。
+  2. **L5 闸门显式负向封杀该品类的通用竞品/变形形态**：在末尾 Restrictions 里，逐一点名模型最爱脑补的通用替代物（如工作灯必须封杀 `no overhead crossbar lamp, no ceiling light fixture, no thick round tactical flashlight, no fluorescent tube`；气球树必须封杀 `no inflatable swim rings, no tire shapes, no bare pole gaps between layers, no twisted balloon animals`）。
+
+---
+
 ### 协议 1：双锁一致性契约（Character & Product Contract）
-**禁止空泛写“保持人物和产品一致”（模型会直接忽略）。必须拆成以下 4 个物理不变量锁定：**
 
-1. **产品结构不变量（Product Invariants）**：
-   - 必须从参考图提取 5 项写死：`材质与透光性`（如透明琥珀色玻璃 / 哑光毛毡 / 粗针织棉线）+ `容器/本体几何形状`（如圆柱玻璃瓶配金色半球形瓶盖）+ `颜色分区` + `附属组件白名单` + `占比参照`（相对于手掌/人体比例，**严禁写任何 cm/inch/ml/oz 数字**）。
-   - **唯一文字白名单锁**：若产品自带不可回避的标签文字（如瓶身棕色矩形标签上的 `VOYAGE NILLA` 与第二行 `QAWAFT`），必须显式声明：`The rectangular label on the bottle stays facing forward toward the lens, keeping the crisp printed lettering "VOYAGE NILLA" over "QAWAFT" legible and undistorted; do not spin the bottle away from the camera.` 若不需要文字或文字易乱码，则锁定角度避免标签翻转。
-2. **人物身份与配饰不变量（Character Contract）**：
-   - **面部与五官锚点**：保留参考图真人的雀斑/自然毛孔/眼色/肤色均匀度，**严禁写大笑、惊讶睁大眼、闭眼狂笑**（实测 `gen_perfume` f4/f5 证明夸张表情必导致脸型发福变圆与塑料假牙感）。改写为：`calm, conversational micro-expressions—gentle brow lift, natural blinking, soft half-smile while speaking`。
-   - **发型与服饰配饰锚点（防中途消失）**：点名参考图里固定穿戴的物品并声明全程不动。例如：`tortoiseshell claw clip holding her messy blonde updo in place, tiny gold hoop earrings, cream cable-knit cardigan unbuttoned over white ribbed tank top, and burgundy seatbelt across her chest—all stay fixed in position throughout.`
-3. **三层动作安全分级（防穿模与产品变形核心铁律）**：
-   - **Tier 1（持续微动 · 默认层）**：呼吸起伏、自然眨眼、轻微点头、手机自拍臂的 1cm 轻微晃动、发丝微动。
-   - **Tier 2（唯一受控主动作 · 限 1 个）**：手指稳稳托住产品向镜头前倾 5–10 厘米、用食指轻敲/轻触产品表面或盖顶、侧头闻一下袖口。
-   - **Tier 3（高危禁止动作 · 默认封杀）**：**严禁在单段 10 秒视频内做“拔开瓶盖 + 喷洒 + 换手 + 盖回盖子”的连续复杂拆装！**（实测证明拔盖旋转必导致瓶盖丢失、手指粘连、瓶身变扁、标签乱码）。确需展示开盖状态时，必须拆成独立一段「已开盖首帧」或直接用稳握展示。
-4. **单手/双手稳握分工（Zero Third-Hand & Zero Clipping）**：
-   - 规定哪只手托底、哪只手指尖贴在瓶身外侧（写清手指在标签上方/下方/两侧，**绝不遮挡文字标签**，指甲与瓶壁接触处清晰分界）。
+#### 1.1 产品物理不变量（Product Invariants）：
+必须从参考图提取 5 项并写死在提示词中：
+1. `材质透光与表面质感`：如透明琥珀色玻璃 / 哑光无纺毛毡 / 金属高光祖母绿铝箔（glossy metallic emerald-green foil）/ 黑色磨砂工程塑料配红色握柄。
+2. `本体 3D 几何形状与轮廓`：外轮廓究竟是长条圆柱棒、四层扇形墙贴、还是实心饱满圆锥体。
+3. `颜色分区与边界`：明确各部位色彩，如两端红色、中间黑色、正面黄色长条灯板。
+4. `附属组件白名单（Whitelist）`：只写参考图里有的配件，未列入者 100% 视为禁止脑补。
+5. `解剖相对比例（零数字尺寸）`：用人手握持（如“一手可握”、“前臂长度”）或家居参照物（如“与两层茶几同高”、“占单人沙发靠背一半”）描述大小，**严禁出现任何 cm / inch / " / ft / mm / ml / oz 数字**。
+6. `唯一文字白名单锁`：产品自带标签文字写清朝向（如“正面矩形标签始终朝镜头且正立”），未点名者排除。
 
----
+#### 1.2 协议 1B：3D 几何装配密度与轮廓锁（Assembly Density & Silhouette Lock）★ 治组装件变形
+- **适用**：气球树、积木、折叠架、带挂饰圣诞树等由多个部件拼装或层叠的产品。
+- **写死语法**：必须显式声明组件间的咬合方式与密度：`The tiers of pointed foil leaves cascade downward and tightly overlap each other with ZERO vertical gaps between layers, completely concealing and encasing any inner central column or pole from top star to bottom base, maintaining a solid, full, dense Christmas tree silhouette throughout.`
 
-### 协议 2：真实视频蒸馏光学与色彩模型（Apple iPhone 17 Pro Max 实拍感）
-从三条真实标杆视频（`IMG_3319.MOV`、`7ada9b`、`64fea0`）蒸馏出的真实物理特征，**彻底替代**假大空的电影感词：
-
-- **色域与曝光特征（bt709 原生直出）**：
-  - 真实手机自动曝光（轻微的不均匀自动曝光，车窗/顶灯处有自然高光溢出，脸部暗侧保留真实阴影与颗粒噪点），**严禁 HDR 过度提亮、严禁商业棚拍打光、严禁磨皮美颜**。
-  - **动态微糊（Real Motion Slight Softness）**：手部移动或头部轻晃时允许极轻微的手机快门自然模糊感（slight natural smartphone shutter softness on quick hand tilt），这是真人实拍区别于 AI 逐帧锐化塑料感的第一特征。
-- **固定光学底座（英文 · TikTok 美区 / Muse 通用）**：
-  ```text
-  Shot handheld on an Apple iPhone 17 Pro Max (24mm main camera, 9:16 vertical, bt709 native phone color profile), unedited raw social-media video texture. Deep focus with natural smartphone auto-exposure (window daylight slightly overexposed outside, warm-neutral cabin/indoor shadows with faint sensor grain, zero beauty filter, zero studio rim light, zero artificial sharpening). Subtle single-arm handheld breathing drift and slight natural motion softness when shifting the wrist.
-  ```
-- **固定光学底座（中文 · 抖音电商通用）**：
-  ```text
-  使用 Apple iPhone 17 Pro Max 原生相机（24mm 主摄，9:16 竖屏，bt709 手机直出自然色彩），零美颜零滤镜无商业调色。深景深全画面清晰，保留真实手机自动曝光特征（窗外或顶灯高光轻微过曝、面部暗部保留真实肤质纹理与细微底噪，拒绝 AI 过度锐化与塑料磨皮）。单手举机自拍/他拍的自然呼吸晃动与轻微手持动态微糊。
-  ```
+#### 1.3 协议 1C：跨分镜单实例守恒锁（Cross-Cut Object Permanence Lock）★ 治切镜头换产品
+- **病理**：在 20 秒多镜头或带机位推进的视频中，一旦镜头切换（Cut / Pan），模型在下一帧会重新采样，导致产品外观、型号或安装位置突变（如远景是手电，特写变吊灯）。
+- **写死语法**：每逢镜头切换必须前置声明：`Every shot, cut, and angle change features the EXACT SAME physical unit of [Product Description]. When the camera transitions from wide shot to close-up, the product remains identical in shape, color distribution, and mounting, NEVER replaced by another tool or model.`
 
 ---
 
-### 协议 3：中美原生实拍场景与语种硬隔离（严禁串台）
+### 协议 2：跨场景人物绝对身份证（Immutable Persona Passport）★ 治换场景变脸
 
-| 市场 | 人物与口音锁 | 真实生活场景库（严禁空旷摄影棚） | 0.0s 起声与底噪锁 |
-|---|---|---|---|
-| **TikTok Shop 美区** | **Native US UGC Creator**（北美本地人设，地道美式口语含卡壳/换气，或明确指定 **US Spanish / 拉美西语**；**严禁出现任何中文或中式播音腔**） | ① **美式车内前排自拍**（安全带、中控台咖啡杯、窗外停车场树影阳光）；② **美式客厅/卧室杂乱梳妆台**（带百叶窗光影、身后架子摆满日常瓶罐/杂物）；③ **美式车库/厨房台面** | 从 `0.0s` 立即开口第一句真实感受（含自然换气声 `"Okay wait—"`, `"Honestly..."`），全程保持低电平环境底噪（车内空调微声/室内空气底噪），停顿处**绝不变成数字静音** |
-| **中国抖音电商** | **中国本土真人穿搭与普通话/指定地方方言**（生活化短句、接地气语气；**严禁英文口播混入**） | ① **中国居家客厅/卧室窗边自然光**（实木餐桌、沙发抱枕、日常水杯纸巾杂物）；② **私家车副驾/梳妆台实拍** | 开场 0 秒直接切入动作+真实环境声（撕拉声/玻璃轻碰声）+ 接地气普通话短句（单句 ≤10 字），全程自然环境底噪不断 |
+当带货脚本包含剧情推进（如从客厅切换到小院、从小院切到车库、或从第三人称切到手持 POV）时，必须构建不可变人物身份证：
+1. **面部与生理锚点**：年龄段、发型与固定发饰（如棕色杂乱盘发配玳瑁色抓夹）、固定耳饰、自然微表情（眨眼/轻微点头，禁夸张大笑与瞪眼）。
+2. **绝对衣着与穿戴纹理（跨场景不可变）**：无论场景如何变动，人物全身衣着（如“芥末黄棉质卫衣带真实褶皱 + 深灰色纯棉长裤”）全程锁定不变，防止一转场演员衣服和人种被全部重置。
+3. **神态纪律**：只做日常交流级微表情，单段最多 1 次表情变化。
 
 ---
 
-### 协议 4：T1–T5 全类目外观冻结自适应槽位
+### 协议 3：三层动作安全分级（防穿模与第三只手）
 
-无论用户传入什么品类（美妆香水、家居纺织、3C 车载、服饰鞋包、日用百货），按以下 5 档自动套入防变形语法：
+- **Tier 1（持续微动 · 默认层）**：呼吸起伏、自然眨眼、轻微点头、手机自拍臂的 1cm 轻微晃动、发丝微动。
+- **Tier 2（唯一受控主动作 · 限 1 个）**：手指稳稳捏住/托住产品向镜头前倾、用食指轻触某按键或表面、单手将挂饰按平。
+- **Tier 3（高危禁止动作 · 默认封杀）**：**严禁在单段 10 秒内做“拔盖+喷洒+盖回”或“两只手交叠抓捏同一小件”！** 复杂交互必须拆分镜头。
 
-| 档位 | 适用类目 | 必须锁死的外观与交互规则 |
+---
+
+### 协议 4：真实视频蒸馏光学模型（Apple iPhone 17 Pro Max 原生质感）
+
+- **原生色彩与色彩空间（bt709）**：深景深全画面清晰，自然手机自动曝光（高光允许自然微过曝，暗部保留真实传感器底噪）。
+- **动态微糊（Real Motion Softness）**：手持轻微呼吸晃动与快速移动时的自然快门微糊，拒绝 AI 逐帧超锐化塑料感。
+- **严禁**：`cinematic, bokeh, 8k, studio lighting, color grading`。
+
+---
+
+### 协议 5：T1–T5 全类目外观冻结自适应槽位
+
+| 档位 | 涵盖品类 | 强制交互与外观语法（写死在提示词中） |
 |---|---|---|
-| **T1 微型/精巧件** | 口红、眼影、耳机、饰品、挂饰片 | 单手拇指+食指捏外缘；禁止双手叠抓同一小件；薄片件加“刚体不融化锁” |
-| **T2 瓶罐/手持美妆与日化** | **香水、精华液、水杯、防晒、吹风机** | **单手五指稳握瓶身中下段（绝不遮挡正面标签）**；**单段 10s 内禁止拔盖喷洒旋转**；正面标签始终朝镜头 |
-| **T3 柔软/织物/折叠件** | **针织玫瑰毯、四件套、毛衣、收纳袋** | **展开比例参照家居物体（床沿/沙发靠背），绝不写尺寸数字**；禁止边缘花朵/流苏数量变化；手部指尖落点贴合织物起伏 |
-| **T4 墙贴/悬挂/长条件** | **毛毡圣诞树、拖把、落地灯、晾衣架** | 本体先行固定于墙面/地面；**单手操作单一局部配件**；全貌留白构图锁 |
-| **T5 车载/家电/桌面固定件** | **车载水杯架、空气炸锅、咖啡机、显示器** | **产品本体 100% 固定卡紧在底座/出风口/台面上**，只演示手部放入水杯/按单颗按键的物理反馈 |
+| **T1 微型/精巧件** | 口红、眼影、耳机、饰品、毛毡单片挂饰 | 单手拇指+食指捏外缘（Pinch Grip）；禁止双手叠抓同一小件；薄片件加“3mm 刚体不融化锁” |
+| **T2 瓶罐/纤细长条手持件** | **便携式磁吸工作灯**、香水、水杯、防晒、吹风机 | **单手五指稳握手柄段（绝不遮挡正面发光板/标签）**；单段 10s 内禁止高危拆装；正面结构始终朝镜头；手持长度约为前臂一半 |
+| **T3 柔软/织物/折叠件** | 针织玫瑰毯、四件套、毛衣、收纳袋 | 展开比例参照家居物体（床沿/沙发靠背）；禁止边缘花朵/流苏数量变化；手部指尖贴合织物纹理 |
+| **T4 组装结构/立体悬挂件** | **立体气球组装圣诞树**、毛毡墙贴树、落地灯、晾衣架 | **层叠叶片垂直零缝隙、紧密包覆隐藏中心支架**；整体实心饱满轮廓；高度约到站立儿童肩膀或胸前；全貌留白构图锁 |
+| **T5 车载/家电/固定件** | 车载水杯架、引擎盖磁吸吸附、空气炸锅、显示器 | **产品底座/磁铁 100% 紧密贴合固定面，本体零位移**，只演示单手放入/按键的物理反馈 |
 
 ---
 
-## 二、全类目爆款前 3 秒黄金钩子矩阵（0–3s 硬注入）
+## 二、双平台 2026/Q4 最新电商合规红线与防 Mismatch 规范
 
-1. **H1 动作半途入画（Action Mid-Way）**：0.0s 时手已经稳稳举着产品或刚完成核心动作（如刚喷完凑近手腕轻嗅一口后抬眼看镜头说话），绝不从空手挥手说“Hey guys”开始。
-2. **H2 阻力与真实验证（Tactile Proof）**：用单指轻弹/轻按/轻揉产品材质边缘（如毛毡硬挺不塌、玫瑰花球饱满回弹、玻璃厚实反光），用物理反馈证明品质。
-3. **H3 反常识痛点直击（Anti-Hype Confessional）**：口播一上来用自嘲/怀疑口吻切入（如 `"I genuinely thought this was just TikTok hype until I smelled it in my car..."`）。
-4. **H4 对比参照入画（Real-Context Contrast）**：产品与真实日常物品（车内咖啡杯、原装礼盒、旧工具）同框出现，一眼看清用途与真实比例。
+### 1. TikTok Shop 美区（US Market）防扣 8 分红线：
+- **SNAD / Product Details Mismatch（核心处罚项）**：
+  - 严厉打击“视觉尺寸夸大”与“参数不一致”：视频严禁出现任何具体数字尺寸（如 51"、130cm、32PCS），所有大小严格对标真实人体比例（例如树高到小孩胸口、灯管长如小臂）。
+  - 必须嵌入 Listing 一致性声明：`Visual proportions, colors, and physical components strictly reflect the linked TikTok Shop listing.`
+- **禁止绝对化承诺与虚假促销**：禁止 `best`, `100%`, `guaranteed`, `cheapest`, `only $xx`。
+- **纯英文与地道口播**：100% 纯英文提示词 + 北美本地人设 + 地道美式英语（或美西语）口播，零中文。
+
+### 2. 中国抖音电商（Douyin CN Market）合规红线：
+- **新广告法极限词绝对清零**：禁“第一、全网销冠、绝对不掉、顶级、永久、100%”。
+- **禁止价格欺诈与虚假促销**：不写具体价格数字与秒杀诱导。
+- **纯中文与普通话/方言**：100% 纯中文提示词 + 中国本土人设 + 接地气大白话，零英文串台。
 
 ---
 
-## 三、严禁改变与严禁出现的红线（Zero-Violation Firewall）
+## 三、全网爆款 0–3s 黄金钩子原型库（H1–H4 剧情注入）
 
-1. **严禁数字与尺寸单位**：禁止 `cm`、`inch`、`"`、`ft`、`mm`、`ml`、`oz`、`32PCS`、`59.06`、`39"`（防 TikTok Shop 判 `Product Details Mismatch` 扣 8 分）。
-2. **严禁价格与虚假促销**：禁止 `$`、`元`、`折`、`off`、`cheapest`、`lowest price`、`limited time`。
-3. **严禁夸大与医疗违禁词**：禁止 `best`、`#1`、`perfect`、`guaranteed`、`forever`、`magic`、`cures`、`zero formaldehyde`、`100%`、`绝对`、`最好`、`第一`。
-4. **严禁新增视觉文字/字幕**：限制清单写明禁止 AI 自行生成屏幕悬浮字幕、价签、角标、促销贴纸（产品本体自带且参考图可见的物理标签文字除外）。
-5. **严禁正反向语意冲突**：正向段只写要发生的物理画面事实（不写 `no third hand` 这种正向否定词，所有禁止项统一放在末尾 `Restrictions / Negative Lock` 区）。
+1. **H1 痛点反差/意外困境（Crisis / Pain Hook）**：
+   - 0.0s 一开场孩子正在哭闹/抱怨没有好玩具，或者汽修工正对着一片漆黑的发动机舱皱眉叹气；第 1 秒产品立刻切入解决困境。
+2. **H2 自嘲与反常识怀疑（Anti-Hype Confessional）**：
+   - 创作者对着镜头坦白自己原本完全不相信这个小东西能解决问题（`"Honestly, I thought this DIY set would be total junk..."`），结果一用啪啪打脸。
+3. **H3 反转剧情实证（Reverse Proof / Stress Test）**：
+   - 一上来直接做破坏性或极限测试（用手猛扯魔术贴不掉毛、用强磁铁咔哒一声吸在引擎盖内侧稳固如焊死、气球树被孩子拍打纹丝不倒）。
+4. **H4 场景与痛点对比（Before vs After Reality Check）**：
+   - 镜头快速摇过传统落叶难清理的真松树或被电线缠绕的笨重插电灯，镜头一转切到干净整齐的墙面/磁吸即用的便携神器。

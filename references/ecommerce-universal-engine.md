@@ -47,7 +47,23 @@
 
 ---
 
-### 协议 E：全类目多图多模态黄金法则与单实例排他规范（Multimodal Image Hierarchy & Single-Instance Exclusivity）★★★ 终结产品分裂与特征打架
+### 协议 V：全类目成品态唯一准则与连续鱼鳞咬合锁（Finished Assembled State & Shingle Lock）★★★ 彻底解决气球树变游泳圈、家具变板材
+
+#### V1. 全类目参考图【成品态唯一准则】（Finished State Exclusivity）
+- **致命病理**：
+  在生成气球树视频时，若传入了带 8 个圆环气球叶片的零件拆解白底图（如 `主图-02.jpg`）或带打气筒插进气嘴的说明图（如 `主图-05.jpg`），Muse 会直接提取未组装的中空环状特征，并在生成视频时强行在树身上画出**“巨大的充气游泳圈或汽车内胎”**！
+- **写死规则**：
+  1. **所有输入参考图（最高 4 张，最低 2 张）必须 100% 为【已经完全充气/组装完毕的完整成品形态】（如 `主图-03` 门廊实拍、`主图-06` 卖场实拍）！**
+  2. **严禁在视频生成任务中传入零件拆解图、白底爆炸图、充气扁平皮囊图、工具配件图！** 如需说明组装简易，必须在提示词用台词口播说明，画面绝不能出现未组装零件！
+
+#### V2. 连续鱼鳞向下咬合锁（Conical Shingle Overlap Lock）
+- **写死语法**：
+  禁止使用 `rings`（圆环）、`stacked layers`（层叠柱）等词汇，防止模型画成游泳圈串糖葫芦！
+  必须统一定义为：`A solid, full-bodied conical Christmas tree composed of dense, pointed, downward-sloping emerald-green metallic foil foliage shingles that tightly overlap like fish scales from the gold top star all the way to the floor, completely encasing and concealing any inner support, forming a dense solid cone with ZERO circular swim-ring bulges, ZERO horizontal doughnut shapes, and ZERO hollow gaps.`
+
+#### V3. 镜头语言运镜与剧情推进锁（Cinematic Motion & Narrative Flow）
+- **运镜规整**：从客厅暖光全景（Master Shot）起始，平滑慢速推进（Smooth Forward Dolly/Track）至 45° 侧前方中景，镜头带有真实 iPhone 手持轻微呼吸感，杜绝生硬乱切机位。
+- **互动剧情**：人物（如 3 岁金发男孩）进行轻柔触碰或围绕树身欣赏，树身保持稳固立地，铝箔叶片产生轻微清脆的物理反光微动。
 
 #### E1. 多图输入（2–4 张）法定职责层级
 - **痛点病理**：

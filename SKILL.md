@@ -1,11 +1,11 @@
 ---
 name: muse-video-prompt-skill
-version: 11.0.0-universal-master
+version: 12.0.0-universal-master
 author: Ayanlin1688
 source: https://github.com/Ayanlin1688/muse-Tiktok-Skill
 license: MIT (attribution required — retain copyright notice and source)
 description: |
-  Muse 内置视频（Muse Video）全类目电商带货提示词工厂 · v11.0 大数据多模态图钉与跨段排他大师版。
+  Muse 内置视频（Muse Video）全类目电商带货提示词工厂 · v12.0 成品态唯一性与视图锁定大师版。
   只产「可直接粘贴的爆款提示词脚本」，生成由用户自己的工具完成。
   核心能力：
   ① 宏观轮廓绝对统治（Macro-Silhouette Dominance）：用整体 10:1 纤细长棒比例死磕外形，严禁微观小零件（如磁铁圆盘）注意力溢出导致长棒变成哑铃/千斤顶。
@@ -20,14 +20,14 @@ description: |
   Use when asked to Muse提示词、电商带货提示词、全类目实拍脚本、Muse电商、多模态参考生视频、产品一致性、人物一致性、换品类提示词、Muse防违规、Muse带货脚本。
 ---
 
-# Muse 提示词工厂 · v11.0 全类目通用大师版
+# Muse 提示词工厂 · v12.0 全类目通用大师版
 
 ## 定位
 只产**电商带货提示词**。核心目标三件事：**宏观轮廓绝不走形变样、20s/30s多段拼接绝不发生二次三次改变、人物全程一致、画面像真机实拍**。
 
 生成、剪辑、拼接由用户自己的工具完成，本 skill 不碰。
 
-## 十三条写死铁律（任何品类 100% 强制）
+## 十四条写死铁律（任何品类 100% 强制）
 
 1. **宏观轮廓绝对统治（Macro-Silhouette Dominance）★★★ 防变哑铃核心**
    - 必须优先锁定 3D 宏观长宽比与轮廓（如极细长直棒，10:1 细长比）；正向段严禁过度描写小圆盘、小铰链，防止注意力溢出将细长杆画成哑铃或千斤顶！

@@ -34,6 +34,17 @@
 - **病理**：在 20 秒多镜头或带机位推进的视频中，一旦镜头切换（Cut / Pan），模型在下一帧会重新采样，导致产品外观、型号或安装位置突变（如远景是手电，特写变吊灯）。
 - **写死语法**：每逢镜头切换必须前置声明：`Every shot, cut, and angle change features the EXACT SAME physical unit of [Product Description]. When the camera transitions from wide shot to close-up, the product remains identical in shape, color distribution, and mounting, NEVER replaced by another tool or model.`
 
+#### 1.4 协议 1D：发光凹槽与机械外壳硬边界锁（Emissive Inset & Housing Boundary Lock）★★★ 治发光类产品外壳消失
+- **病理**：针对工作灯、手电、屏幕、灯条等发光产品，模型在点亮时会产生“漫射光团膨胀先验”，强光直接吞噬黑色外壳、把手和关节，使产品退化为一根纯白色的“日光荧光灯管”！
+- **写死语法**：必须明确发光体只存在于机身正面的凹槽内，外壳轮廓永远不透明：`The white/yellow light is emitted ONLY from the flat rectangular COB strip recessed inside the front matte black plastic casing. While bright directional light illuminates the car engine bay, the hard, opaque matte black plastic borders of the wand body and the vibrant red cylindrical handles at both ends remain 100% visible with sharp, defined physical edges, completely untouched and NEVER washed out or engulfed by glare. It never turns into a bare white fluorescent tube.`
+
+#### 1.5 协议 1E：机械折叠与活动关节定态锁（Mechanical Joint Stance Lock）★★★ 治折叠/旋转件被抹平
+- **病理**：对于有 90° 旋转脚、折叠臂、活动关节的五金工具或车载支架，若未锁死姿态，模型无法理解铰链动力学，会直接抹去活动关节，退化成两个死塑料套块！
+- **写死语法**：必须锁定当前工作状态下的唯一机械折叠姿态：`The dual-disc magnetic base feet at both ends are rigidly folded at a fixed 90-degree right angle, mechanically locking their flat magnetic discs flush against the dark car steel frame. The hinges maintain this precise 90-degree bend throughout all motion, never flattening into a straight line and never detaching.`
+
+#### 1.6 协议 1F：三段式几何与色彩比例冻结锁（Tri-Zone Proportion Freeze）
+- **写死语法**：写死产品各色彩分区的长宽比例与顺序（如“中间 60% 为细长圆柱哑光黑工程塑料外壳，正面凹嵌长条黄色 COB 发光板与小屏幕；两端各 20% 为圆柱形亮红握把套管；两端最外端为黑色 90 度旋转折叠双圆磁铁脚”），严禁模型颠倒配色。
+
 ---
 
 ### 协议 2：跨场景人物绝对身份证（Immutable Persona Passport）★ 治换场景变脸
@@ -66,7 +77,7 @@
 | 档位 | 涵盖品类 | 强制交互与外观语法（写死在提示词中） |
 |---|---|---|
 | **T1 微型/精巧件** | 口红、眼影、耳机、饰品、毛毡单片挂饰 | 单手拇指+食指捏外缘（Pinch Grip）；禁止双手叠抓同一小件；薄片件加“3mm 刚体不融化锁” |
-| **T2 瓶罐/纤细长条手持件** | **便携式磁吸工作灯**、香水、水杯、防晒、吹风机 | **单手五指稳握手柄段（绝不遮挡正面发光板/标签）**；单段 10s 内禁止高危拆装；正面结构始终朝镜头；手持长度约为前臂一半 |
+| **T2 瓶罐/纤细长条手持件** | **便携式磁吸工作灯**、香水、水杯、防晒、吹风机 | **单手五指稳握红色手柄段（绝不遮挡正面长条凹槽黄色 COB 板/标签）**；单段 10s 内禁止高危拆装；正面结构始终朝镜头；手持长度约为前臂一半；**发光时严格锁定凹槽内发光，黑色磨砂塑料外壳与红色握柄绝不被强光吞噬；两端折叠磁铁脚写死 90° 展开定态锁** |
 | **T3 柔软/织物/折叠件** | 针织玫瑰毯、四件套、毛衣、收纳袋 | 展开比例参照家居物体（床沿/沙发靠背）；禁止边缘花朵/流苏数量变化；手部指尖贴合织物纹理 |
 | **T4 组装结构/立体悬挂件** | **立体气球组装圣诞树**、毛毡墙贴树、落地灯、晾衣架 | **层叠叶片垂直零缝隙、紧密包覆隐藏中心支架**；整体实心饱满轮廓；高度约到站立儿童肩膀或胸前；全貌留白构图锁 |
 | **T5 车载/家电/固定件** | 车载水杯架、引擎盖磁吸吸附、空气炸锅、显示器 | **产品底座/磁铁 100% 紧密贴合固定面，本体零位移**，只演示单手放入/按键的物理反馈 |

@@ -47,6 +47,27 @@
 
 ---
 
+### 协议 M：多模态多图职责绝对层级与多段防异化机制（Multimodal Master-Hierarchy & Anti-Alienation Chain）★★★ 治多图缝合与多段二次三次变异
+
+#### M1. 主参考图绝对统治法则（Master Reference Absolute Dominance）
+- **病理**：当传入多张参考图（如全貌图 + 局部底座特写 + 背面折叠图）时，扩散模型的 Vision-Encoder 会发生“特征平均污染与部件缝合”。模型无法自动理解“图 1 是全貌，图 4 只是脚”，会误把图 4 特写放大，缝合成一个怪胎产品（如把底座做成了手电头发光体）！
+- **写死规则**：
+  1. 提示词第一段必须明确声明：`[Primary Visual Anchor: @Image1 is the SOLE canonical product reference for overall 3D geometry, form factor, colors, and proportions. @Image2, @Image3, @Image4 are strictly secondary auxiliary detail views for mounting hinges and magnets, and must NEVER replace, morph, or override the overall form factor of @Image1.]`
+  2. 严禁让辅助特写图争夺产品主形态。
+
+#### M2. 首帧（0.0s）像素级图钉锁（First-Frame Anchor Lock）
+- **写死规则**：
+  视频在 0.0 秒开场第一毫秒，产品外貌必须与主参考图 1 在形态、黑红三段式比例、黄色 COB 凹槽发光面上 100% 对应，严禁从模型想象中随机采样新工具。
+
+#### M3. 多段拼接（20s/30s）全状态遗传链（Multi-Segment Invariant Inheritance Chain）
+- **病理**：20 秒或 30 秒多段（2×10s / 3×10s）视频在分段生成时，后一段如果缺少显式继承约束，模型会在交界处重新随机采样，造成产品在第 11 秒或第 21 秒发生“二次改变”、“三次改变”！
+- **写死规则**：
+  后续每一段（Part 2 / Part 3）的开头必须写死继承声明：
+  `[Segment Continuity: This is Part 2 continuing directly from Part 1. The product, character, wardrobe, and scene remain 100% physically identical to Part 1, strictly inheriting the exact same physical unit of @Image1. ZERO re-sampling, ZERO model changes across cuts.]`
+  正向 L2 主体锁段落必须整段逐字复用，一个字都不改！
+
+---
+
 ### 协议 2：跨场景人物绝对身份证（Immutable Persona Passport）★ 治换场景变脸
 
 当带货脚本包含剧情推进（如从客厅切换到小院、从小院切到车库、或从第三人称切到手持 POV）时，必须构建不可变人物身份证：

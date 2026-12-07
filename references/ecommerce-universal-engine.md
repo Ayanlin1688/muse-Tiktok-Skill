@@ -47,7 +47,32 @@
 
 ---
 
-### 协议 U：宏观轮廓绝对统治与产品唯一就绪定态法则（Macro-Silhouette Dominance & Ready-Stance Lock）★★★ 向毛毡树和香水成功经验看齐
+### 协议 E：全类目多图多模态黄金法则与单实例排他规范（Multimodal Image Hierarchy & Single-Instance Exclusivity）★★★ 终结产品分裂与特征打架
+
+#### E1. 多图输入（2–4 张）法定职责层级
+- **痛点病理**：
+  若同时传 4 张不同角度或带有放大的图片，Muse 模型无法进行 3D CAD 级装配，而是把 4 张图的视觉特征在特征空间做平均。例如图 1 是正面黄色长发光条，图 3 是背面黑色凹槽，模型平均后在视频里就会生成“一条被黑色块切成上下两截的发光条”！
+- **写死规则**：
+  1. **Image 1 必须是【唯一全局 3D 轮廓图】（白底或纯净背景，包含产品最完整的色彩与整体轮廓）**，享有 100% 几何与配色法定基准。
+  2. **Image 2–4 只能是【同形态的辅助细节补充】（最多支持 4 张，最低支持 2 张）**。绝对禁止传入被局部放大失真的特写，绝不能与 Image 1 的宏观长宽比产生冲突！
+  3. 提示词第一句必须写死主从关系：`[Primary Visual Anchor: @Image1 is the sole canonical reference for overall geometry, colors, and proportions. @Image2-@Image4 are strictly secondary references for surface finish and cannot alter the shape of @Image1.]`
+
+#### E2. 单实例绝对排他锁（Absolute Single-Instance Exclusivity）★★★ 终结产品自我复制
+- **痛点病理**：
+  在多场景或切镜头视频中（如从车头切到后备箱），模型经常会“在后备箱天花板凭空新生成一根横梁灯，而在工人手边又掉落一根手电筒”，一个产品分裂成两个！
+- **写死规则**：
+  1. 提示词中明确：`There is strictly and solely ONE SINGLE physical [Product Name] in the entire environment. The actor brings this exact same unit from scene A to scene B. NEVER spawn a second light, NEVER generate an overhead ceiling crossbar fixture, NEVER leave a duplicate duplicate on the floor or in bags.`
+  2. 限制清单明确封杀：`duplicate products, multiple units, second tool, overhead crossbar light, ceiling fixtures.`
+
+#### E3. 高内聚宏观块面法则（High-Cohesion Macro-Block Principle）★★★ 向毛毡树成功看齐
+- **痛点病理**：
+  写得越繁琐，模型越容易顾此失彼。毛毡树之所以 100% 成功，是因为抓住了“绿色4层扇形布 + 黄星 + 棕树干”三大块面。
+- **写死规则**：
+  任何品类必须归纳提炼为 **3 个不可分割的宏观视觉大块**：
+  - 块 1【几何外轮廓与比例】：如直棒（10:1 细长比）/ 圆锥体 / 扁平墙贴。
+  - 块 2【主功能识别面】：如正面一整条连续未被截断的黄色发光条 / 正面不变量标签。
+  - 块 3【配色与端头分界】：如两端鲜红手柄包裹，黑色工程塑料机身。
+  微观螺钉、电量屏幕微小字符不要过度展开，交给模型自适应渲染。
 
 #### U1. 宏观轮廓绝对统治，严禁微观部件词注意力溢出（Macro-Silhouette Dominance）
 - **致命病理**：

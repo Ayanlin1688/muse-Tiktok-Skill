@@ -1,4 +1,4 @@
-﻿# 一键同步 Skill 到 GitHub（走 REST API，避开 git push 的网络/凭据问题）
+# 一键同步 Skill 到 GitHub（走 REST API，避开 git push 的网络/凭据问题）
 # 用法:
 #   $env:GITHUB_TOKEN = "ghp_xxx"     # 或每次用 -Token 传
 #   pwsh -File sync_to_github.ps1

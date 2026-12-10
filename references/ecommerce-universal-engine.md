@@ -1,7 +1,9 @@
-# 全类目电商一致性与实拍质感写死协议（v13.0 视图锁定与多模态消歧大师版）
+# 全类目电商一致性与实拍质感写死协议（v14.0 美区合规内置版）
 
-> 本协议基于海量真实电商带货视频、汽车工具灯（点亮外壳吞噬/机械变形）、充气气球圣诞树（零件拆解图导致游泳圈变异）、毛毡圣诞树（100%成功标杆）等多轮实测逐帧复盘而成。
-> 解决的核心痛点：**多图输入零件特征平均化、未装配图导致变异（如气球树变游泳圈）、视角漂移致透视畸变、缺少剧情与运镜感、20s/30s跨段二次三次突变。**
+> 本协议基于海量真实电商带货视频、汽车工具灯（点亮外壳吞噬/机械变形）、充气气球圣诞树（零件拆解图导致游泳圈变异）、毛毡圣诞树（100%成功标杆）等多轮实测逐帧复盘，并内置 TikTok Shop 美区 2026-12 官方合规架构。
+> 解决的核心痛点：**多图输入零件特征平均化、未装配图导致变异、视角漂移致透视畸变、缺少剧情与运镜感、20s/30s跨段二次三次突变、美区四条一票否决红线扣分。**
+>
+> ⚠️ **美区合规细则以 `references/tiktok-us-compliance-2026-12.md` 为唯一法定基准。**
 
 ---
 
@@ -79,6 +81,42 @@
 
 ---
 
-### 协议 7：双平台零违规防火墙
-- **TikTok Shop 美区**：纯英文提示词 + 地道口播 + 嵌入 Listing 一致性声明 + **零数字尺寸单位（严防 Mismatch 扣 8 分）** + 零价格 + 零夸大极限词。
-- **中国抖音电商**：纯中文提示词 + 接地气普通话/方言口播 + 广告法极限词过滤 + 零价格。
+### 协议 7：美区 2026-12 合规架构内置（TikTok Shop US Compliance Engine）★★★
+
+> **美区全部合规细则以 `references/tiktok-us-compliance-2026-12.md` 为唯一法定基准。本节只列注入位置。**
+
+美区提示词必须按顺序注入以下五道防火墙，缺一条即视为不合规：
+
+#### 7.1 成人主导硬锁（Adult Presenter Hard-Lock）→ 注入 L2 人物层
+```text
+A 25-42 year old American adult creator leads every demonstration and delivers all spoken dialogue in a warm natural American adult voice.
+```
+如涉及母婴/玩具/童装，追加被动约束：
+```text
+A young child plays quietly in the soft-focus background, never looking at the lens, never speaking, never presenting the product, occupying well under twenty percent of frame time.
+```
+
+#### 7.2 客观度量清洗（Size & Claim Purge）→ 注入 L2 产品层
+禁用词库：`oversized / extra-large / giant / huge / massive / jumbo / enormous / gigantic`
+替换方案：`comfortable lap scale / standard tabletop footprint / forearm length / one-hand hold / standard shelf height`
+
+#### 7.3 纯净原片与小黄车安全区（Clean Footage）→ 注入 L5 闸门
+```text
+Clean raw camera footage, entirely free of on-screen text, no titles, no subtitles, no discount stickers, no floating price badges, no watermarks. The lower-right corner is kept completely clear and unobstructed for the TikTok Shop orange basket UI.
+```
+
+#### 7.4 解剖学完整性（Anatomical Integrity）→ 注入 L5 闸门
+```text
+Exactly two natural human hands, one left and one right, five fingers each, zero extra limbs, zero anatomical distortion.
+```
+
+#### 7.5 品牌商标中性化（Brand Neutralization）→ 注入 L3 场域层
+车厂/数码/潮牌一律替换：
+`an American pickup truck` / `a compact modern SUV` / `a standard smartphone` / `a common household laptop`
+严禁出现 Tesla / Ford / Toyota / BMW / Mercedes / Audi / Honda / Nissan / Jeep / Apple logo / Samsung / Nike / Adidas / Gucci / Disney 等字样。
+
+---
+
+### 协议 8：中国抖音电商零违规防火墙
+- 纯中文提示词 + 接地气普通话/方言口播 + 新广告法极限词过滤 + 零价格 + 零虚假优惠 + 画面纯净无假字幕价签。
+- 优先成人主导，儿童仅作生活场景自然出现。

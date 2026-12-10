@@ -1,14 +1,27 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Muse v6.2 电商提示词硬检脚本
+"""Muse v14 电商提示词硬检脚本（含 TikTok Shop 美区 2026-12 合规架构）
 
-用途：在交付前对提示词文本做确定性扫描，拦截：
-1. 价格与货币符号（$, ￥, 元, 折, cheapest, lowest price...）
-2. 尺寸数字与单位（inch, cm, mm, ft, ml, oz, pcs, "...）
-3. 夸大/医疗/新广告法极限词（best, #1, guaranteed, cures, 最好, 第一, 治疗...）
-4. 抽象 AI 摄影词（cinematic, bokeh, 8k, masterpiece, 电影感...）
-5. 美区/抖音中英文混杂串台风险
-6. 正向段误用否定词（仅检查 Restrictions 之前的段落）
+用途：在交付前对提示词文本做确定性扫描。
+
+检查项：
+  A. 通用违规（两个市场共用）
+     1. 价格与货币符号
+     2. 尺寸数字与单位
+     3. 夸大/医疗/广告法极限词
+     4. 抽象 AI 摄影词
+     5. 正向段误用否定词
+  B. 美区 TikTok Shop 2026-12 专有（--market us 时生效）
+     6. 未成年人主导风险（solo minor / 儿童配音）
+     7. 主观夸大尺寸词（oversized / extra-large / giant / huge / massive）
+     8. 第三方品牌商标（Tesla / Ford / Apple / Samsung ...）
+     9. 小黄车右下角安全区声明缺失
+    10. 纯净原片声明缺失（无字幕/无价签）
+    11. 解剖学约束缺失（左右各一只手）
+    12. 成人主导者声明缺失
+  C. 抖音专有（--market cn）
+    13. 光学底座缺失
+    14. 限制清单缺失
 
 用法:
   python validate_ecommerce_prompt.py --market us --file prompt.txt
@@ -23,6 +36,8 @@ for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
 
+# ---------------------------------------------------------------- 通用词库
+
 PRICE_PATTERNS = [
     r"\$\s*\d+",
     r"￥\s*\d+",
@@ -30,6 +45,7 @@ PRICE_PATTERNS = [
     r"\d+(?:\.\d+)?\s*折",
     r"\b(?:cheapest|lowest price|limited time|flash sale|discount price|only \$)\b",
     r"(?:最低价|全网最低|亏本|原价|秒杀价|限时抢购)",
+    r"\b\d+\s*%\s*off\b",
 ]
 
 SIZE_UNIT_PATTERNS = [
@@ -39,9 +55,13 @@ SIZE_UNIT_PATTERNS = [
 ]
 
 BANNED_CLAIMS = [
-    r"\b(?:best|top\s*1|#1|number\s*one|perfect|guaranteed|forever|miracle|magic|cures|prevents|indestructible|100%)\b",
+    r"\b(?:best|top\s*1|#1|number\s*one|perfect|guaranteed|forever|miracle|magic|cures?|prevents|indestructible|unbreakable|100%)\b",
     r"(?:最好|绝对|全网销冠|国家级|顶级|永久|100%|零甲醛|彻底解决|修复细胞|治疗|防脱发|根治)",
     r"(?:第一名|第一品牌|全网第一|销量第一|行业第一|排行第一)",
+    # 美区 2026-12 新增绝对化功效
+    r"\b(?:theft-proof|impossible to steal|guarantees zero break-ins|military-grade armor|lasts forever|instant cold|eliminates inflammation|medical-grade therapy)\b",
+    # 虚假紧迫感
+    r"\b(?:factory bankrupt|warehouse bankrupt|selling for \$1|tiktok pays 95%|only \d+ left)\b",
 ]
 
 ABSTRACT_AI_WORDS = [
@@ -55,8 +75,57 @@ POSITIVE_NEGATION_WORDS = [
 
 # 允许的相机光学参数（非产品尺寸，不视为违规）
 CAMERA_PARAM_WHITELIST = [
-    r"\b24\s*mm\b", r"\b26\s*mm\b", r"\b28\s*mm\b", r"\b35\s*mm\b", r"\b50\s*mm\b",
-    r"\bf\s*/\s*1\.\d+\b", r"\b1\.78\b",
+    r"\b16\s*mm\b", r"\b24\s*mm\b", r"\b26\s*mm\b", r"\b28\s*mm\b",
+    r"\b35\s*mm\b", r"\b50\s*mm\b", r"\bf\s*/\s*1\.\d+\b", r"\b1\.78\b",
+    r"\b90-degree\b", r"\b45-degree\b", r"\b30-degree\b", r"\b15-degree\b",
+]
+
+# ------------------------------------------------- 美区 2026-12 专有词库
+
+# 主观夸大尺寸词（触发 -8 Mismatch）
+US_SIZE_CLAIM_WORDS = [
+    r"\boversized\b", r"\bextra[\s-]?large\b", r"\bgiant\b", r"\bhuge\b",
+    r"\bmassive\b", r"\bjumbo\b", r"\benormous\b", r"\bgigantic\b",
+    r"\bvery big\b", r"\bsuper[\s-]?large\b",
+]
+
+# 未成年人主导风险词
+MINOR_WORDS = [
+    r"\bchild\b", r"\bchildren\b", r"\bkids?\b", r"\btoddler\b", r"\bbaby\b",
+    r"\binfant\b", r"\bboy\b", r"\bgirl\b", r"\bminor\b", r"\bteen(?:ager)?\b",
+    r"(?:儿童|小孩|孩子|幼儿|宝宝|婴儿|男童|女童|青少年|小朋友)",
+]
+
+# 成人主导者合法表述（命中任一即视为已声明成人主导）
+ADULT_LEAD_MARKERS = [
+    r"\badult\b", r"\bpresents?\b", r"\bpresenter\b", r"\bforeground\b",
+    r"\bmother\b", r"\bmom\b", r"\bfather\b", r"\bdad\b", r"\bparent\b",
+    r"\b25\s*-\s*4[0-9]\b", r"\btwenties\b", r"\bthirties\b", r"\bforties\b",
+    r"\bcreator\b", r"\bvoiceover\b", r"\bwoman\b", r"\bman\b",
+]
+
+# 儿童配音风险（儿童 + 声音类词同现）
+CHILD_VOICE_WORDS = [
+    r"\bchild(?:'s)?\s+voice\b", r"\bkid(?:'s)?\s+voice\b",
+    r"\bhigh[\s-]?pitched\s+child\b", r"\blittle\s+girl\s+voice\b",
+    r"\blittle\s+boy\s+voice\b", r"\btoddler\s+voice\b",
+    r"(?:儿童配音|童声|萝莉音|正太音|小孩声音)",
+]
+
+# 第三方品牌商标
+BRAND_LOGOS = [
+    r"\btesla\b", r"\bford\b", r"\btoyota\b", r"\bbmw\b", r"\bmercedes\b",
+    r"\baudi\b", r"\bhonda\b", r"\bchevrolet\b", r"\bnissan\b", r"\bjeep\b",
+    r"\bapple\s+logo\b", r"\bsamsung\b", r"\bnike\b", r"\badidas\b",
+    r"\bgucci\b", r"\blouis\s+vuitton\b", r"\bchanel\b", r"\brolex\b",
+    r"\bdisney\b", r"\bmarvel\b", r"\bpokemon\b",
+]
+
+# 品牌中性化白名单（出现这些即视为已脱敏，不判违规）
+BRAND_NEUTRAL_MARKERS = [
+    r"\bgeneric\b", r"\bunbranded\b", r"\bneutrali[sz]ed\b",
+    r"\blogo[\s-]?free\b", r"\bno\s+visible\s+brand\b",
+    r"\bamerican\s+pickup\s+truck\b", r"\bcompact\s+modern\s+suv\b",
 ]
 
 
@@ -71,6 +140,8 @@ def split_positive_and_negative(text: str):
         "[硬性限制清单",
         "硬性限制清单",
         "Negative Lock",
+        "[Listing Compliance Note",
+        "[Clean Footage",
     ]
     cut = len(text)
     for m in markers:
@@ -80,21 +151,165 @@ def split_positive_and_negative(text: str):
     return text[:cut], text[cut:]
 
 
+def mask_camera(s: str) -> str:
+    out = s
+    for wp in CAMERA_PARAM_WHITELIST:
+        out = re.sub(wp, "<CAM>", out, flags=re.IGNORECASE)
+    return out
+
+
+def any_match(patterns, text: str) -> bool:
+    for p in patterns:
+        if re.search(p, text, re.IGNORECASE):
+            return True
+    return False
+
+
+def scan_us_compliance(text: str, pos_part: str):
+    """美区 TikTok Shop 2026-12 专有四层合规检查。"""
+    errors = []
+    warnings = []
+    whole = text
+
+    # ---- 6. 未成年人主导风险
+    has_minor = any_match(MINOR_WORDS, whole)
+    has_child_voice = any_match(CHILD_VOICE_WORDS, whole)
+    has_adult_lead = any_match(ADULT_LEAD_MARKERS, pos_part)
+
+    if has_child_voice:
+        errors.append(
+            "[未成年配音 -30分风险] 命中儿童配音表述，任何旁白/口播必须由成年人完成"
+        )
+
+    if has_minor and not has_adult_lead:
+        errors.append(
+            "[未成年主导 -30分风险] 出现未成年人且未声明成人主导，"
+            "必须写明 25-42 year old adult presenter 主导，儿童仅软焦背景"
+        )
+    elif has_minor and has_adult_lead:
+        # 已声明成人主导，检查是否写明儿童被动约束
+        passive_ok = re.search(
+            r"(soft[\s-]?focus|background|never\s+looking|never\s+speaking|not\s+(?:addressing|presenting))",
+            whole,
+            re.IGNORECASE,
+        )
+        if not passive_ok:
+            warnings.append(
+                "[未成年被动约束缺失] 已声明成人主导，但建议补写："
+                "child stays in soft-focus background, never looking at lens, never speaking"
+            )
+
+    # ---- 7. 主观夸大尺寸词
+    for p in US_SIZE_CLAIM_WORDS:
+        for m in re.finditer(p, mask_camera(pos_part), re.IGNORECASE):
+            errors.append(
+                f"[夸大尺寸词 -8分风险] 正向段命中 `{m.group(0)}`，"
+                f"改用 standard size / comfortable lap scale 等客观表述"
+            )
+
+    # ---- 8. 第三方品牌商标
+    brand_hit = False
+    for p in BRAND_LOGOS:
+        for m in re.finditer(p, whole, re.IGNORECASE):
+            brand_hit = True
+            errors.append(
+                f"[品牌商标 -8~16分风险] 命中 `{m.group(0)}`，"
+                f"改为中性化描述（an American pickup truck / a standard smartphone）"
+            )
+            break
+    if brand_hit and any_match(BRAND_NEUTRAL_MARKERS, whole):
+        warnings.append("[品牌脱敏] 已出现中性化表述，请确认商标字样已完全移除")
+
+    # ---- 9. 小黄车右下角安全区
+    if not re.search(
+        r"(lower[\s-]?right|bottom[\s-]?right|orange\s+basket|safe\s+area)",
+        whole,
+        re.IGNORECASE,
+    ):
+        errors.append(
+            "[小黄车安全区缺失] 必须声明右下角留白："
+            "keep the lower-right corner completely clear for the TikTok Shop orange basket"
+        )
+
+    # ---- 10. 纯净原片声明
+    pure_kw = re.search(
+        r"(no\s+on[\s-]?screen\s+text"
+        r"|free\s+of\s+on[\s-]?screen\s+text"
+        r"|no\s+subtitles"
+        r"|no\s+discount\s+stickers"
+        r"|clean\s+raw\s+camera\s+footage"
+        r"|entirely\s+free\s+of)",
+        whole,
+        re.IGNORECASE,
+    )
+    if not pure_kw:
+        errors.append(
+            "[纯净原片缺失] 必须声明：no on-screen text, no subtitles, "
+            "no discount stickers, no floating price badges"
+        )
+
+    # ---- 11. 解剖学约束
+    if not re.search(
+        r"(exactly\s+two\s+(?:natural\s+)?human\s+hands|one\s+left\s+(?:hand\s+)?and\s+one\s+right)",
+        whole,
+        re.IGNORECASE,
+    ):
+        warnings.append(
+            "[解剖学约束缺失] 建议补写：exactly two natural human hands, "
+            "one left and one right, zero extra limbs"
+        )
+
+    # ---- 12. 成人主导者声明
+    if not has_adult_lead:
+        errors.append(
+            "[成人人设缺失] 必须声明主角为 25-42 year old American adult creator"
+        )
+
+    # ---- 光学底座
+    if "iPhone 17 Pro Max" not in whole and "iPhone 16 Pro" not in whole:
+        warnings.append("[光学底座缺失] 未检测到 iPhone 实拍引擎锚点")
+
+    # ---- Listing 一致性声明
+    if not re.search(r"listing", whole, re.IGNORECASE):
+        warnings.append("[合规声明缺失] 建议补充 TikTok Shop Listing 一致性声明")
+
+    # ---- 语种隔离
+    body_no_bracket = re.sub(r"\[[^\]]+\]", "", whole)
+    cn_hits = re.findall(r"[\u4e00-\u9fff]+", body_no_bracket)
+    if cn_hits:
+        errors.append(
+            f"[美区语种隔离违规] 英文提示词正文含中文: {' / '.join(cn_hits[:5])}"
+        )
+
+    # ---- 正向段否定词（提醒性质）
+    pos_clean = re.sub(
+        r"\b(?:zero beauty filter|zero studio rim light|zero artificial sharpening|"
+        r"zero color grading|zero exaggerated|zero numeric|zero extra limbs|"
+        r"zero anatomical distortion)\b",
+        "",
+        pos_part,
+        flags=re.IGNORECASE,
+    )
+    for pat in POSITIVE_NEGATION_WORDS:
+        hits = [m.group(0) for m in re.finditer(pat, pos_clean, flags=re.IGNORECASE)]
+        if hits:
+            warnings.append(
+                f"[正向段否定词提醒] 正向段出现 `{', '.join(hits[:5])}`，"
+                f"建议尽量转入末尾 Restrictions 区"
+            )
+            break
+
+    return errors, warnings
+
+
 def scan(text: str, market: str):
     errors = []
     warnings = []
     pos_part, neg_part = split_positive_and_negative(text)
 
-    # 先把相机光学参数遮掉，避免误判为产品尺寸
-    def mask_camera(s):
-        out = s
-        for wp in CAMERA_PARAM_WHITELIST:
-            out = re.sub(wp, "<CAM>", out, flags=re.IGNORECASE)
-        return out
-
     masked_pos = mask_camera(pos_part)
 
-    # 规则只作用于「正向描述段」；末尾限制清单本就该出现这些词
+    # ---- 通用 4 类（只作用于正向段）
     for label, patterns in [
         ("价格/促销违规", PRICE_PATTERNS),
         ("尺寸/数量数字违规", SIZE_UNIT_PATTERNS),
@@ -105,10 +320,11 @@ def scan(text: str, market: str):
             for m in re.finditer(pat, masked_pos, flags=re.IGNORECASE):
                 errors.append(f"[{label}] 正向段命中 `{m.group(0)}`")
 
-    # 限制清单区只查「带真实数字/金额」的硬违规（避免误伤 "price tags" 这类否定表述）
+    # ---- 限制清单区只查带真实数字的硬违规
     hard_price = re.compile(r"(?:\$\s*\d|￥\s*\d|\d+\s*元|\d+(?:\.\d+)?\s*折)")
     hard_size = re.compile(
-        r"\b\d+(?:\.\d+)?\s*(?:inch|inches|cm|mm|ft|feet|ml|oz|pcs)\b|\b\d+(?:\.\d+)?\s*(?:厘米|英寸|毫米|毫升)"
+        r"\b\d+(?:\.\d+)?\s*(?:inch|inches|cm|mm|ft|feet|ml|oz|pcs)\b"
+        r"|\b\d+(?:\.\d+)?\s*(?:厘米|英寸|毫米|毫升)"
     )
     masked_neg = mask_camera(neg_part)
     for pat, name in [(hard_price, "价格"), (hard_size, "尺寸")]:
@@ -116,41 +332,30 @@ def scan(text: str, market: str):
             errors.append(f"[{name}硬违规] 限制清单区出现具体数字 `{m.group(0)}`")
 
     if market == "us":
-        # 剔除标题占位注释后，检查正文是否残留中文
-        body_no_bracket = re.sub(r"\[[^\]]+\]", "", text)
-        cn_hits = re.findall(r"[\u4e00-\u9fff]+", body_no_bracket)
-        if cn_hits:
-            errors.append(f"[美区语种隔离违规] 英文提示词正文含中文: {' / '.join(cn_hits[:5])}")
-
-        # 检查正向段否定词（排除 iPhone / zero color grading 等固定白名单短语前先提示）
-        pos_clean = re.sub(
-            r"\b(?:zero beauty filter|zero studio rim light|zero artificial sharpening|zero color grading|zero exaggerated|zero numeric)\b",
-            "",
-            pos_part,
-            flags=re.IGNORECASE,
-        )
-        for pat in POSITIVE_NEGATION_WORDS:
-            hits = [m.group(0) for m in re.finditer(pat, pos_clean, flags=re.IGNORECASE)]
-            if hits:
-                warnings.append(f"[正向段否定词提醒] 正向段出现 `{', '.join(hits[:5])}`，建议尽量转入末尾 Restrictions 区")
-
-        if "iPhone 17 Pro Max" not in text:
-            warnings.append("[光学底座缺失] 未检测到 `iPhone 17 Pro Max` 实拍引擎锚点")
-        if "Listing" not in text and "listing" not in text:
-            warnings.append("[合规声明缺失] 建议补充 TikTok Shop Listing 一致性声明")
+        e2, w2 = scan_us_compliance(text, pos_part)
+        errors.extend(e2)
+        warnings.extend(w2)
 
     elif market == "cn":
         if "iPhone 17 Pro Max" not in text:
             warnings.append("[光学底座缺失] 未检测到 `iPhone 17 Pro Max` 实拍引擎锚点")
         if not neg_part.strip():
-            warnings.append("[限制清单缺失] 未检测到 `[硬性限制清单]` 区")
+            warnings.append("[限制清单缺失] 未检测到 `[硬性限制清单]` 或 `【L5 闸门】` 区")
+        # 抖音侧：儿童出镜提醒
+        if any_match(MINOR_WORDS, text):
+            warnings.append(
+                "[儿童出镜提醒] 抖音侧建议成人主导，儿童仅作生活场景自然出现"
+            )
 
     return errors, warnings
 
 
 def main():
-    p = argparse.ArgumentParser(description="Muse 电商提示词合规与一致性硬检")
-    p.add_argument("--market", choices=["us", "cn"], required=True, help="us=TikTok美区, cn=中国抖音")
+    p = argparse.ArgumentParser(
+        description="Muse 电商提示词合规与一致性硬检（含 TikTok Shop US 2026-12）"
+    )
+    p.add_argument("--market", choices=["us", "cn"], required=True,
+                   help="us=TikTok美区(含12项合规闸门), cn=中国抖音")
     p.add_argument("--file", help="UTF-8 提示词文件路径")
     p.add_argument("--text", help="直接传入提示词文本")
     args = p.parse_args()

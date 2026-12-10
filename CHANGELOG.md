@@ -4,6 +4,23 @@
 
 ---
 
+## v14.0.0-us-compliance-built-in · 2026-12-10
+
+**TikTok Shop 美区 2026-12 合规架构内置版（替换旧美区规则）**
+
+- 全新引入 `references/tiktok-us-compliance-2026-12.md`，作为美区提示词的**唯一法定合规基准**，完整覆盖 CHR/PPS 双轨风控、四条一票否决红线、正向白名单、五大防火墙、12 项 Pre-Flight 自检。
+- **红线 1 · 未成年人商业行为（-30 分 + 封提现 60 天）**：新增成人主导硬锁，主角强制 25–42 岁成年人；儿童仅可软焦背景被动出现，不直视镜头、不出声、不推销、占比<20%；配音 100% 成人。彻底根治儿童独角戏扣 30 分。
+- **红线 2 · 商品推广不一致（-8 分）**：新增客观度量清洗，禁用 oversized / extra-large / giant / huge / massive / jumbo，改 comfortable lap scale 等人体家居锚点。
+- **红线 3 · 欺诈性 AI 合成内容**：新增强制 Clean Footage 声明，全片无字幕无假价签无倒计时，右下角强制留白给 orange basket。
+- **红线 4 · 绝对化功效（-8~24 分）**：绝对化词库扩充至 theft-proof / indestructible / lasts forever / instant cold / factory bankrupt / TikTok pays 95% 等 2026 新增判罚词。
+- **附加 · 品牌商标中性化**：车标与数码 Logo 一律替换为 an American pickup truck / a standard smartphone，防 -8~16 分侵权。
+- **正向白名单新增**：母婴/玩具/童装合法结构（成人主导 + 儿童被动试用）、主观体验口播句式库、AIGC 标签披露准则。
+- `bin/validate_ecommerce_prompt.py` 升级为 v14：新增 7 项美区专有检查（未成年主导、儿童配音、夸大尺寸词、品牌商标、小黄车安全区、纯净原片、解剖学完整性、成人人设）。
+- `references/prompt-template.md` 重写：美区模板内置头部 Compliance Lock 三行 + 尾部三段声明，另增母婴/玩具专用白名单模板。
+- `references/douyin-vs-tiktok-rules.md` 精简：美区细则迁移至专用文件，保留双轨矩阵与抖音侧规则。
+- `SKILL.md` 铁律扩至 15 条，闸门扩至 31 项。
+
+---
 ## v13.0.0-universal-master · 2026-12-07
 
 **全类目视图锁定与多模态消歧大师版（解决零件图被模型误当主体 + 电影级运镜剧情）**

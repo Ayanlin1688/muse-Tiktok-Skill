@@ -31,6 +31,11 @@
 反通用先验定义：它是一件 {具体形态定义}，绝非 {该品类最容易误判的通用替代形态}。
 跨切镜单实例守恒：全片所有镜头与角度推拉中，始终为同一台物理实体，绝不更换型号、绝不改变安装形态。{产品自带标签/标识} 全程正面朝向镜头、正立静止可读。
 
+【重力锚定与接触锁】支撑方式：产品 {平稳放在实木台面上 / 紧贴墙面 / 稳握在右手 / 挂在可见金属钩上 / 吸附在裸露钢板 / 直立在客厅地毯上}，每一帧都能看见明确的物理接触。
+接触证据：产品与{墙面/台面/手掌}接触处有一圈柔和接触阴影，接触面四周的环境保持连续不断，贴合边缘有一条细微的遮挡交界。产品绝不被画成半透明叠加图层。
+深度层序：人物明确站在产品前方，产品平面绝不切过人物身体、手臂或手掌，绝无半透明重叠。
+尺度恒定：产品相对人物的视觉高度保持固定——{树顶星齐肩 / 底座到膝盖}，全片不缩放、不突变。
+
 【L2 主体锁 · 人物】{25–45 岁中国本土成年人}、{发型 + 固定发饰}、{固定耳饰}、{上衣与裤装材质颜色}、{穿戴配饰}，以上跨场景全程保持原位。神态只做自然松弛的日常微表情（自然眨眼与说话微动作，严禁夸张大笑或瞪眼），保留真实毛孔与零碎细发。全程由成年人主导讲解与操作，儿童如有出现仅作生活场景自然背景。
 
 【L3 场域】{真实中国家庭/私家车场景}，{主光源 + 辅光源及其冷暖关系}，周围有 {4–6 件静止日常杂物}，全程不动。
@@ -66,6 +71,11 @@ Physical invariants: {material & surface finish}, {3D geometry & silhouette}, {c
 3D Assembly & Silhouette Lock: {for multi-part/tiered items: cascading shingles tightly overlap with ZERO vertical gaps, completely concealing any inner frame, forming a solid dense volume}.
 Anti-Category-Prior Definition: It is a {specific physical definition}, definitely not a {common generic category look-alike}.
 Cross-Cut Permanence: Across all cuts, pans and angle shifts it remains the exact same physical unit, never substituted. {Product label} faces the lens upright and legible.
+
+[L2 Subject Lock · Gravity & Contact] Support Lock: the product rests {flush against the painted wall | on the solid tabletop | firmly in the right hand | hung from a visible brass hook | magnetically clamped to the bare steel frame | standing upright on the carpet}, with unmistakable physical contact at every frame.
+Contact Evidence: a soft contact shadow pools exactly where the product meets the surface, the surrounding surface stays continuous behind and beside it, and a faint occlusion seam runs along the touching edge. The product is never drawn as a floating overlay.
+Depth Order Lock: the presenter stands clearly in front of the product, and the product plane never intersects or slices through her body, arms or hands. Zero translucent overlap, zero ghosted layers.
+Scale Constancy: the product's apparent height stays fixed relative to the presenter — {its top edge sits at her shoulder line} across the entire clip, with zero zoom drift and zero size jump between cuts.
 
 [L2 Subject Lock · Person & Adult Presenter Lock] A 25-42 year old American creator: {hair with fixed clip/band}, {fixed earrings}, {top and bottom with fabric texture}, {worn accessories}, all holding position across all scenes. Calm conversational micro-expressions only, natural blinking, real pores and fine flyaway hair. This adult leads every demonstration and speaks all lines aloud.
 
@@ -155,7 +165,15 @@ Restrictions: solo minor, child voiceover, child presenting the product, child a
 24. 结尾在动作中间自然结束
 25. **（美区）台词标注 [Voiceover] 成人自然音色**
 
-### F 组 · 闸门（L5）
+### F 组 · 重力锚定（L2 重力块，全类目必过）
+G1. 有 `Support Lock:` 明确写出 6 种支撑方式之一
+G2. 有 `Contact Evidence:` 接触阴影与连续表面声明
+G3. 有 `Depth Order Lock:` 人物在前、产品不切过身体
+G4. 有 `Scale Constancy:` 相对人物固定高度、不缩放
+G5. 有单实例排他：全片仅一件、无第二份
+G6. 正向段无 floating / hovering / mid-air / translucent overlay 等悬空表述
+
+### G 组 · 闸门（L5）
 26. 价格、尺寸数字、夸大词、医疗功效词全部为零
 27. 限制清单包含针对该品类的通用反向封杀词
 28. **（美区）Listing 一致性声明已写入**
@@ -190,3 +208,8 @@ Restrictions: solo minor, child voiceover, child presenting the product, child a
 | **🆕 右下角压字幕被限流** | L5 | 补下角小黄车留白声明 |
 | **🆕 特写车标被扣 8 分** | L2 | 改 an American pickup truck / a compact modern SUV |
 | **🆕 推 A 挂 B 被判跨类目** | 交付前 | 核对画面只出现挂车那一件商品 |
+| **🆕 产品灵异悬空 / 飘在半空** | L2 重力块 | 补 `Support Lock` + `Contact Evidence`，指明 6 种支撑之一 |
+| **🆕 产品复制出两三份** | L2 + L5 | 补单实例排他，L5 封杀 second unit / repeated wall pattern |
+| **🆕 产品半透明切过人体** | L2 重力块 | 补 `Depth Order Lock`，声明人物在前、产品不切过身体 |
+| **🆕 产品忽大忽小** | L2 重力块 | 补 `Scale Constancy`，锚定齐肩或齐膝固定基准 |
+| **🆕 墙贴飘在墙面前方** | L2 重力块 | 补 `Wall-Flush Lock`，四周墙面连续 + 边缘接触阴影 |

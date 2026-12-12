@@ -120,3 +120,95 @@ Exactly two natural human hands, one left and one right, five fingers each, zero
 ### 协议 8：中国抖音电商零违规防火墙
 - 纯中文提示词 + 接地气普通话/方言口播 + 新广告法极限词过滤 + 零价格 + 零虚假优惠 + 画面纯净无假字幕价签。
 - 优先成人主导，儿童仅作生活场景自然出现。
+
+---
+
+### 协议 9：重力锚定与深度层序锁（Gravity Anchor & Depth Order Lock）★★★ 全类目通用，根治灵异悬空
+
+> **本协议适用于全部品类，优先级与美区合规并列。**
+> 任何一帧画面里，产品都必须能被观众一眼看出「被什么托住」。看不出来 = 悬空 = 假片。
+
+#### 9A. 重力支撑声明（Gravity Support Declaration）
+每一段提示词必须在 L2 主体锁中明确写出产品的支撑方式，只能从下列 6 种中选一种（不允许模糊表述）：
+
+```text
+Support Lock: the product rests {on the solid oak tabletop | flush against the painted wall | firmly in the right hand | hung from a visible brass ceiling hook | magnetically clamped to the bare steel frame | standing upright on the carpet floor} with unmistakable physical contact at every frame.
+```
+
+#### 9B. 接触面证据锁（Contact Evidence Lock）
+光写「放在桌上」不够，必须写出**可观察的接触证据**，否则模型会画成悬浮贴纸：
+
+```text
+Contact Evidence: a soft contact shadow pools exactly where the product meets {the wall / the table / the palm}, the surrounding surface stays continuous behind and beside it, and a faint occlusion seam runs along the touching edge. The product is never drawn as a translucent overlay.
+```
+
+#### 9C. 深度层序锁（Depth Layer Order Lock）
+必须显式声明产品与人物、场景的前后关系，禁止产品切穿人体：
+
+```text
+Depth Order Lock: {the presenter stands clearly in front of the wall-mounted product, her body fully occluding the wall behind her} — the product plane never intersects or slices through the presenter's body, arms or hands. Zero translucent overlap, zero ghosted layers.
+```
+
+可选写法（按场景替换）：
+- 墙贴类：`the presenter stands in front of the flat wall product, the wall stays physically behind her`
+- 桌面类：`the product sits on the table between the presenter and the lens`
+- 手持类：`the product is in the presenter's hand, the hand occludes the product edge correctly`
+
+#### 9D. 尺度守恒锁（Scale Constancy Lock）
+产品相对人物必须有固定基准，全片不得缩放：
+
+```text
+Scale Constancy: the product's apparent height stays fixed relative to the presenter — {its top edge sits at her shoulder line / its base reaches her knee / it spans from her waist to her chin} across the entire clip, with zero zoom drift and zero size jump between cuts.
+```
+
+#### 9E. 支撑方式白名单（Support Whitelist）
+仅允许以下 6 种支撑，其余一律视为悬空：
+
+| 支撑方式 | 适用品类 | 必须写出的证据 |
+|---|---|---|
+| 五指稳握 | 手持类（香水 / 工具 / 瓶罐 / 数码小件） | 手指接触压痕、指甲与产品分界、投影落在手背 |
+| 台面静置 | 桌面类（家电 / 摆件 / 收纳） | 底部接触阴影、底部反光、周围台面连续 |
+| 墙面平贴 | 墙贴类（毛毡树 / 墙贴 / 挂画 / 装饰片） | 四周墙面连续、边缘接触阴影、墙面纹理微透出、人物在树前方 |
+| 钩钉悬挂 | 悬挂类（灯串 / 挂饰 / 晾衣架 / 吊饰） | 挂钩与基面连接可见、垂坠张力、轻微摆动而非平移漂移 |
+| 金属磁吸 | 磁吸类（车载支架 / 检修灯 / 磁吸配件） | 磁铁与钢板贴合边缘、吸附处高光被遮挡 |
+| 地面直立 | 落地类（气球树 / 落地灯 / 地毯 / 大件家具） | 底部与地面接触、地面接触阴影向外扩散、无悬空缝隙 |
+
+**任何「无支撑物」的构图，包括：**
+- 产品飘在墙面之前但没贴住
+- 产品与人物身体半透明重叠
+- 产品浮在半空、下方无投影
+- 同一产品在画面里出现两份以上
+
+→ **全部判为不可交付，必须重写。**
+
+#### 9F. 墙面贴饰专用锁（Wall-Flush Decor Lock）
+扁平墙贴类产品（毛毡树、墙贴、挂画、装饰片）最容易悬空，必须额外写死：
+
+```text
+Wall-Flush Lock: the flat felt tree is pressed perfectly flush against the painted interior wall, with the wall surface visibly continuous above, below and around every branch tier. A thin contact shadow traces the entire outer silhouette. The tree never floats in front of the wall plane, never appears semi-transparent, and never renders a second copy anywhere in the room. The presenter stands clearly in front of the tree at all times.
+```
+
+#### 9G. 单实例排他（Single-Instance Exclusivity）· 墙面装饰场景加强
+墙面装饰的模型先验里有「壁纸重复铺满」的倾向，必须额外封杀：
+
+```text
+Exactly one single unit of the product exists anywhere in the room. No second tree, no repeated wall pattern, no mirrored copy, no partial duplicate at the frame edge.
+```
+
+限制清单同步封杀：`floating product, hovering object, ghosted duplicate, second unit, repeated wall pattern, translucent overlay, product slicing through the body, product behind the presenter while overlapping her, size jump, scale drift, product suspended in mid-air`
+
+---
+
+### 协议 10：交付前五问验收（Five-Question Gravity Check）★★★ 任何类目通用
+
+一条提示词交付前，必须能用提示词内容回答以下五问。任一问答不出，立即重写：
+
+| # | 问题 | 对应协议 | 答不出的后果 |
+|---|---|---|---|
+| 1 | **它被什么托住？** 支撑物在画面里能看到吗？ | 9A / 9E | 产品灵异悬空 |
+| 2 | **接触处在哪？** 有没有阴影或遮挡交界？ | 9B | 悬浮贴纸感 |
+| 3 | **它和人物谁在前？** 会不会切过身体？ | 9C | 半透明穿模叠加 |
+| 4 | **它多大？** 相对人物有固定基准吗？ | 9D | 产品忽大忽小 |
+| 5 | **全片只有它一个吗？** | 9G | 产品自我复制 |
+
+这五问不需要写进提示词正文，但**生成提示词时必须先在心里答一遍，答不出就补写对应段落**。

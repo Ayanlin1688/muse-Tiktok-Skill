@@ -128,6 +128,67 @@ BRAND_NEUTRAL_MARKERS = [
     r"\bamerican\s+pickup\s+truck\b", r"\bcompact\s+modern\s+suv\b",
 ]
 
+# ------------------------------------------------- 重力锚定（全类目通用）
+
+# 正向段出现这些词 = 产品悬空
+FLOATING_WORDS = [
+    r"\bfloating\b", r"\bhovering\b", r"\bsuspended\s+in\s+(?:mid[\s-]?air|the\s+air)\b",
+    r"\bmid[\s-]?air\b", r"\blevitating\b", r"\bghosted\b", r"\btranslucent\s+overlay\b",
+    r"(?:悬空|漂浮|悬浮|飘在|半透明叠加)",
+]
+
+# 合法支撑声明标记（命中任一即视为已声明支撑）
+SUPPORT_MARKERS = [
+    r"\bsupport\s+lock\b",
+    r"\brests?\s+(?:on|against)\b",
+    r"\bflush\s+against\b", r"\bwall[\s-]?flush\b",
+    r"\bmounted\s+(?:on|to|flat)\b",
+    r"\bhung\s+from\b", r"\bhung\s+on\b",
+    r"\bmagnetically\s+(?:clamped|attached|mounted)\b",
+    r"\bstanding\s+upright\s+on\b",
+    r"\bheld\s+(?:firmly\s+)?in\s+(?:his|her|the)\b",
+    r"\b(?:sits?|rests?)\s+on\s+the\b",
+    r"(?:贴在墙上|挂在墙|平贴墙面|稳握|放在台面|立在|吸附在)",
+]
+
+# 接触证据标记
+CONTACT_EVIDENCE_MARKERS = [
+    r"\bcontact\s+shadow\b",
+    r"\bcontact\s+evidence\b",
+    r"\bocclusion\s+seam\b",
+    r"\bsurface\s+(?:stays?\s+)?continuous\b",
+    r"\bsurrounding\s+surface\b",
+    r"(?:接触阴影|接触面|遮挡交界)",
+]
+
+# 深度层序标记
+DEPTH_ORDER_MARKERS = [
+    r"\bdepth\s+(?:order|layer)\b",
+    r"\bstands?\s+(?:clearly\s+)?in\s+front\s+of\b",
+    r"\bnever\s+intersect\w*\b",
+    r"\bocclud\w+\s+the\s+wall\b",
+    r"\bin\s+front\s+of\s+the\b",
+    r"(?:站在.{0,6}前方|深度层序|不切过|不穿过身体)",
+]
+
+# 尺度守恒标记
+SCALE_CONSTANCY_MARKERS = [
+    r"\bscale\s+constancy\b",
+    r"\bapparent\s+(?:height|size)\s+(?:stays?\s+)?fixed\b",
+    r"\brelative\s+to\s+the\s+presenter\b",
+    r"\bzero\s+(?:zoom\s+drift|size\s+jump)\b",
+    r"(?:尺度守恒|相对人物|不缩放|尺寸不变)",
+]
+
+# 单实例排他标记（墙面装饰场景加强）
+SINGLE_INSTANCE_MARKERS = [
+    r"\bexactly\s+one\s+(?:single\s+)?(?:physical\s+)?unit\b",
+    r"\bno\s+second\s+(?:unit|tree|copy)\b",
+    r"\bsingle[\s-]?instance\b",
+    r"\bnever\s+(?:render|render\s+a\s+second|appear)\s+a\s+second\b",
+    r"(?:仅此一件|全片唯一|不得复制)",
+]
+
 
 def split_positive_and_negative(text: str):
     markers = [
@@ -302,6 +363,67 @@ def scan_us_compliance(text: str, pos_part: str):
     return errors, warnings
 
 
+def scan_gravity_anchor(text: str, pos_part: str):
+    """协议 9：重力锚定与深度层序（全类目通用，两个市场都查）。"""
+    errors = []
+    warnings = []
+    whole = text
+
+    # 9A/9E 支撑声明
+    if not any_match(SUPPORT_MARKERS, whole):
+        errors.append(
+            "[重力支撑缺失 / 协议9A] 未声明产品被什么托住，"
+            "必须写 Support Lock: rests {on the tabletop|flush against the wall|firmly in the right hand|...}"
+        )
+
+    # 9B 接触证据
+    if not any_match(CONTACT_EVIDENCE_MARKERS, whole):
+        warnings.append(
+            "[接触证据缺失 / 协议9B] 建议补写：a soft contact shadow pools where the product "
+            "meets the surface, the surrounding surface stays continuous"
+        )
+
+    # 9C 深度层序
+    if not any_match(DEPTH_ORDER_MARKERS, whole):
+        errors.append(
+            "[深度层序缺失 / 协议9C] 未声明产品与人物前后关系，"
+            "必须写 Depth Order Lock: the presenter stands clearly in front of the product, "
+            "the product plane never intersects the presenter's body"
+        )
+
+    # 9D 尺度守恒
+    if not any_match(SCALE_CONSTANCY_MARKERS, whole):
+        warnings.append(
+            "[尺度守恒缺失 / 协议9D] 建议补写：the product's apparent height stays fixed "
+            "relative to the presenter, zero size jump between cuts"
+        )
+
+    # 9G 单实例排他
+    if not any_match(SINGLE_INSTANCE_MARKERS, whole):
+        warnings.append(
+            "[单实例排他缺失 / 协议9G] 建议补写：exactly one single physical unit, "
+            "no second unit anywhere in the room"
+        )
+
+    # 正向段出现悬空词 = 硬错（但排除 "never drawn as floating" 这类否定式约束）
+    neg_prefix = re.compile(
+        r"(?:\bnever|\bnot|\bno\b|\bwithout|\bzero|\bavoid|\bnone)\s+"
+        r"(?:[\w,'\-\s]{0,45}?)$",
+        re.IGNORECASE,
+    )
+    for p in FLOATING_WORDS:
+        for m in re.finditer(p, pos_part, re.IGNORECASE):
+            before = pos_part[max(0, m.start() - 60):m.start()]
+            if neg_prefix.search(before):
+                continue  # 这是禁止性表述，属于合规写法
+            errors.append(
+                f"[悬空违规 / 协议9] 正向段命中 `{m.group(0)}`，"
+                f"产品必须有可见支撑，禁止飘浮/半透明叠加/悬在半空"
+            )
+
+    return errors, warnings
+
+
 def scan(text: str, market: str):
     errors = []
     warnings = []
@@ -346,6 +468,11 @@ def scan(text: str, market: str):
             warnings.append(
                 "[儿童出镜提醒] 抖音侧建议成人主导，儿童仅作生活场景自然出现"
             )
+
+    # 协议 9：重力锚定（两个市场都必查）
+    e3, w3 = scan_gravity_anchor(text, pos_part)
+    errors.extend(e3)
+    warnings.extend(w3)
 
     return errors, warnings
 

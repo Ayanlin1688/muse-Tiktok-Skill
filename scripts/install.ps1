@@ -1,4 +1,4 @@
-# Sync this skill folder to the DSH skills directory (robocopy mirror).
+﻿# Sync this skill folder to the DSH skills directory (robocopy mirror).
 # Usage: powershell -ExecutionPolicy Bypass -File install.ps1
 #        or run from the workspace source folder:
 #        D:\Skill大全\muse-video-prompt-skill-我的定制版\scripts\install.ps1

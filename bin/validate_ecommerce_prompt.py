@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Muse v16 电商提示词硬检脚本（TikTok Shop 美区 2026-12 合规 + 尺寸真实性）
+"""Muse v17 电商提示词硬检脚本（TikTok Shop 美区 2026-12 合规 + 尺寸真实性 + 社区准则/广告政策）
 
 用途：在交付前对提示词文本做确定性扫描。
 
@@ -171,6 +171,49 @@ FLATNESS_MARKERS = [
     r"\bno\s+fake\s+3d\s+relief\b",
 ]
 
+# ------------------------------------------------- 社区准则 & 广告政策（2026-12-21）
+
+COMMUNITY_AD_LOCK_MARKERS = [
+    r"\[community\s*&\s*ad\s+integrity\s+lock",
+    r"\bcommunity\s*&\s*ad\s+integrity\s+lock\b",
+]
+
+AD_MISLEADING_PATTERNS = [
+    r"\bbefore[\s-]?and[\s-]?after\b",
+    r"\bbefore\s*/\s*after\b",
+    r"\bguaranteed\s+results?\b",
+    r"\bpermanent\s+(?:results?|effects?)\b",
+    r"\bno\s+side\s+effects?\b",
+    r"\binstant\s+results?\b",
+    r"\binstant\s+effects?\b",
+    r"\bworks?\s+for\s+everyone\b",
+    r"\bfake\s+(?:reviews?|endorsements?|scarcity|countdown|discounts?)\b",
+    r"\bmisleading\s+claims?\b",
+    r"\bmiracle\s+cure\b",
+    r"\bscientifically\s+impossible\b",
+    r"\breverse\s+aging\b",
+    r"\bdetox\b",
+    r"\bboost\s+immunity\b",
+    r"\blose\s+weight\s+fast\b",
+]
+
+COMMUNITY_HARM_PATTERNS = [
+    r"\bgore\b",
+    r"\bgraphic\s+violence\b",
+    r"\bhate\s+speech\b",
+    r"\bhateful\s+content\b",
+    r"\bsexually\s+explicit\b",
+    r"\bnude\b",
+    r"\bnudity\b",
+    r"\bself[\s-]?harm\b",
+    r"\bsuicide\b",
+    r"\billegal\s+drugs?\b",
+    r"\bcounterfeit\b",
+    r"\bexploitation\s+of\s+minors\b",
+    r"\bdoxx?ing\b",
+    r"\bprivate\s+information\b",
+]
+
 # 未成年人主导风险词
 MINOR_WORDS = [
     r"\bchild\b", r"\bchildren\b", r"\bkids?\b", r"\btoddler\b", r"\bbaby\b",
@@ -329,6 +372,14 @@ def get_listing_spec_block(text: str) -> str:
     return m.group(1) if m else ""
 
 
+def mask_community_lock_block(text: str) -> str:
+    pattern = re.compile(
+        r"\[Community\s*&\s*Ad\s+Integrity\s+Lock[^\]]*\].*?(?=\n\[|\Z)",
+        re.IGNORECASE | re.DOTALL,
+    )
+    return pattern.sub("<COMMUNITY_AD_LOCK>", text)
+
+
 def is_negated_sentence(text: str, idx: int) -> bool:
     """判断命中词所在句子是否为禁止性表述（如 never use ... / no low-angle hero shot）。"""
     start = max(
@@ -485,6 +536,29 @@ def scan_us_compliance(text: str, pos_part: str):
         warnings.append(
             "[占位符未填] 提示词仍含 {…} 占位符，交付前必须替换为真实 Listing 规格/场景内容"
         )
+
+    # ---- 7i. TikTok 社区准则 & 广告误导性内容政策（2026-12-21）
+    if not any_match(COMMUNITY_AD_LOCK_MARKERS, whole):
+        errors.append(
+            "[社区/广告锁缺失] 美区提示词必须包含 [Community & Ad Integrity Lock — December 2026]"
+        )
+    pos_no_blocks = mask_community_lock_block(pos_no_spec)
+    for p in AD_MISLEADING_PATTERNS:
+        for m in re.finditer(p, pos_no_blocks, re.IGNORECASE):
+            if is_negated_sentence(pos_no_blocks, m.start()):
+                continue
+            errors.append(
+                f"[广告误导性内容 / 广告政策] 正向段命中 `{m.group(0)}`，"
+                f"禁止误导性宣称、假前后对比、保证结果、永久/无副作用/瞬间见效或假背书"
+            )
+    for p in COMMUNITY_HARM_PATTERNS:
+        for m in re.finditer(p, pos_no_blocks, re.IGNORECASE):
+            if is_negated_sentence(pos_no_blocks, m.start()):
+                continue
+            errors.append(
+                f"[社区准则违规风险] 正向段命中 `{m.group(0)}`，"
+                f"禁止暴力/仇恨/性暗示/危险行为/未成年人剥削/隐私泄露/假冒商品等内容"
+            )
 
     # ---- 8. 第三方品牌商标（只扫正向段，排除 [Listing Spec Lock] 元数据与末尾限制清单）
     brand_hit = False
@@ -648,8 +722,9 @@ def scan(text: str, market: str):
     pos_part, neg_part = split_positive_and_negative(text)
 
     pos_no_spec = mask_listing_spec_block(pos_part)
-    masked_pos_all = mask_camera(pos_part)
-    masked_pos_no_spec = mask_camera(pos_no_spec)
+    pos_no_locks = mask_community_lock_block(pos_no_spec)
+    masked_pos_all = mask_camera(pos_no_locks)
+    masked_pos_no_spec = mask_camera(pos_no_locks)
 
     # ---- 通用 4 类（只作用于正向段）
     for label, patterns in [

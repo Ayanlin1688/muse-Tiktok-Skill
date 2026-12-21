@@ -4,6 +4,22 @@
 
 ---
 
+## v17.0.0-community-ad-policy · 2026-12-21
+
+**TikTok 美区社区准则 + 广告误导性内容政策内置版**
+
+- 新增 `references/tiktok-us-community-ad-2026-12.md`：
+  - TikTok Community Guidelines（2026-08-25 发布 / 2026-09-24 生效）：诚信与真实性（禁止欺骗、虚假互动、冒充、操纵推荐、虚假背书、AI 伪造身份）、安全与文明（暴力/血腥/仇恨/骚扰/性暗示/危险行为/自伤/非法商品）、管制商品与商业活动、青少年安全、心理健康与敏感内容、隐私与安全。
+  - TikTok Advertising Policies：禁止误导性信息/夸大功效/虚假折扣/假倒计时/假倒计时/假证言；广告与落地页/Listing 一致；禁止 before/after 造假、夸大对比、保证结果、永久效果、无副作用、瞬间见效、works for everyone；禁止受管制品类规避；禁止夸张缩放/假透视/假 3D/滤镜特效误导；保护隐私/知识产权/未成年人。
+  - 新增 `[Community & Ad Integrity Lock — December 2026]` 强制块。
+- `SKILL.md` 升级为 **v17.0.0-community-ad-policy**，26 条铁律 / 六组；新增第五组「社区准则与广告政策」第 23/24 条；交付闸门 45 项。
+- `references/tiktok-us-compliance-2026-12.md` 新增防火墙 6 与第 19/20 项自检；头部模板加入 `[Community & Ad Integrity Lock]`。
+- `references/prompt-template.md` 美区与母婴模板均加入 `[Community & Ad Integrity Lock]` 与广告误导性词限制清单。
+- `bin/validate_ecommerce_prompt.py` 升级 v17：新增 `[Community & Ad Integrity Lock]` 缺失检查、广告误导性词（before/after、guaranteed results、permanent results、no side effects、instant results、works for everyone、fake reviews/endorsements/scarcity/countdown 等）与社区违规风险词扫描；仅在正向段扫描，支持否定式例外。
+- `README.md` / `douyin-vs-tiktok-rules.md` / `tiktok-us-size-fidelity-2026-12.md` 同步更新。
+
+---
+
 ## v16.0.0-size-fidelity · 2026-12-20
 
 **美区尺寸真实性专项升级（根治「尺寸与 Listing 不符」扣分）**

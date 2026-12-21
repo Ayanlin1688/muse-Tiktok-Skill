@@ -170,7 +170,7 @@ Quantity & Variant Lock: exactly {listed count} unit(s) of {listed variant}; no 
 
 ---
 
-## 五、交付前新增 6 项硬检（在原有 12 项之上）
+## 五、交付前新增 6 项硬检（在原有 12 项 + 社区/广告 2 项之上；现共 20 项）
 
 | # | 检查项 | FAIL 条件 |
 |---|---|---|

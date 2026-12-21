@@ -1,9 +1,10 @@
-# TikTok Shop 美区带货合规架构 · 2026年12月执行标准（2026-12-20 尺寸真实性专项升级）
+# TikTok Shop 美区带货合规架构 · 2026年12月执行标准（2026-12-21 社区准则+广告政策+尺寸真实性升级）
 
 > **本文件是美区提示词的唯一法定合规基准，优先级高于任何历史写法。**
-> 每次生成美区（TikTok Shop US）提示词，必须完整通过本文件的负向红线 + 正向白名单 + 18 项交付前自检。
+> 每次生成美区（TikTok Shop US）提示词，必须完整通过本文件的负向红线 + 正向白名单 + 20 项交付前自检。
 > 数据来源：2026 年 11–12 月真实处罚案例（5 张官方违规截图）、CHR/PPS 双轨风控规则，以及 2026-12-20 核对的 TikTok Shop 官方 AIGC/误导内容/商品准确性政策。
 > **尺寸与比例专项见 `tiktok-us-size-fidelity-2026-12.md`（2026-12-20 最新官方口径）。**
+> **TikTok 社区准则与广告误导性内容政策见 `tiktok-us-community-ad-2026-12.md`（2026-12-21 核对）。**
 
 ---
 
@@ -217,7 +218,18 @@ Shot on an Apple iPhone 17 Pro Max main wide camera, 9:16 vertical, native bt709
 
 ---
 
-## 六、18 项交付前自检（任何一项 FAIL 禁止交付）
+### 防火墙 6 · 社区准则与广告政策锁（Community & Ad Integrity Lock）
+每条美区提示词必须新增：
+```text
+[Community & Ad Integrity Lock — December 2026]
+All content complies with TikTok Community Guidelines and TikTok Advertising Policies. No deceptive, misleading or false claims; no fake before-and-after results; no guaranteed or permanent outcomes; no unrealistic performance; no fabricated reviews, endorsements or scarcity; no harmful, violent, hateful, sexually explicit or exploitative content; no misuse of minors; no unauthorized trademarks, celebrity likeness or private information.
+All claims are limited to firsthand sensory experience grounded in the product's actual functions and the linked listing. No AI-filtered or composited fake results. Content is disclosed as AI-generated where applicable.
+```
+完整细则见 `tiktok-us-community-ad-2026-12.md`。
+
+---
+
+## 六、20 项交付前自检（任何一项 FAIL 禁止交付）
 
 | # | 检查项 | FAIL 条件 |
 |---|---|---|
@@ -239,6 +251,8 @@ Shot on an Apple iPhone 17 Pro Max main wide camera, 9:16 vertical, native bt709
 | **16** | **SKU/数量/套装** | 画面件数 ≠ Listing 数量；出现未列明颜色/型号/配件；展示不同尺寸样品 |
 | **17** | **2D 平面真实** | 平面商品被做成 3D 浮雕/层叠/厚板/旋转出厚度 |
 | **18** | **画后比例复测** | 首帧产品/成人像素高度比与 Listing 比例误差 > ±10% |
+| **19** | **社区准则合规** | 出现暴力/仇恨/性暗示/危险行为/未成年人不当使用/隐私泄露/假冒背书；未写 `[Community & Ad Integrity Lock]` |
+| **20** | **广告误导性内容合规** | 出现 before/after 造假、guaranteed/permanent/no side effects/instant results/works for everyone、假评论假背书假稀缺/假倒计时、夸大功效、AI 伪造效果 |
 
 ---
 
@@ -250,6 +264,9 @@ Shot on an Apple iPhone 17 Pro Max main wide camera, 9:16 vertical, native bt709
 Adult presenter only: a 25-42 year old American creator leads every demonstration and delivers all spoken dialogue in a warm natural American adult voice. If a child appears at all, the child stays in the soft-focus background, never addressing the lens, never speaking, occupying well under twenty percent of frame time.
 Single-product fidelity: only the linked listing product appears in frame, in the exact listed variant and quantity. This product's proportions, colors, closures, material and included accessories strictly reflect the linked TikTok Shop listing.
 True-to-listing sizing only: all scale and proportion must be derived from the linked listing's actual dimensions. Never use composition, perspective, labels or reference objects to make the product look larger, taller, thicker, smaller or lighter than listed.
+[Community & Ad Integrity Lock — December 2026]
+All content complies with TikTok Community Guidelines and TikTok Advertising Policies. No deceptive, misleading or false claims; no fake before-and-after results; no guaranteed or permanent outcomes; no unrealistic performance; no fabricated reviews, endorsements or scarcity; no harmful, violent, hateful, sexually explicit or exploitative content; no misuse of minors; no unauthorized trademarks, celebrity likeness or private information.
+All claims are limited to firsthand sensory experience grounded in the product's actual functions and the linked listing. No AI-filtered or composited fake results. Content is disclosed as AI-generated where applicable.
 [Listing Spec Lock — Size & Proportion Fidelity]
 Linked listing: {exact listing title} | SKU variant: {exact SKU} | Listed dimensions: {exact dimensions from listing — metadata only, never render as on-screen text or speak aloud} | Listed pack count: {exact count} | Listed material: {material} | Listed color: {color} | Listed accessories: {exact included accessories}.
 Proportion Truth: the product's rendered size, height, width, thickness and capacity must exactly match the linked listing's stated dimensions. Derived scale anchor: {only if listing dimensions are known — spec-derived truthful anchor; if unknown write "neutral framing with no size reference object"}. Product and reference object share the same depth plane.
@@ -279,5 +296,5 @@ Restrictions: solo minor presenting, child voiceover, child endorsing the produc
 | 人设年龄 | 模糊 | **锁定 25–42 岁成年人** |
 | 解剖学 | 提第三只手 | **升级为左右各一、五指的确定性约束** |
 | 正向白名单 | 无 | **新增** 母婴/节日类合法结构、主观口播句式库 |
-| 自检项 | 26 项通用 | **12 项美区专有 Pre-Flight + 6 项尺寸真实性硬检 = 18 项** |
+| 自检项 | 26 项通用 | **12 项美区专有 Pre-Flight + 6 项尺寸真实性硬检 + 2 项社区准则/广告政策 = 20 项** |
 | **尺寸真实性（2026-12-20）** | 只禁数字尺寸与 oversized，仍用随意的人体/家居锚点 | **新增 Listing Spec Lock + 真值比例换算 + 透视锁 + SKU/数量锁 + 2D 平面锁 + 画后复测；旧「human/household anchors」写法作废** |

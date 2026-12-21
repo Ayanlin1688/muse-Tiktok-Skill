@@ -4,6 +4,26 @@
 
 ---
 
+## v16.0.0-size-fidelity · 2026-12-20
+
+**美区尺寸真实性专项升级（根治「尺寸与 Listing 不符」扣分）**
+
+- 核对 TikTok Shop 官方最新口径（2026-12-20）：
+  - 《AIGC 商品图片要求（美国）》：禁止改变商品真实尺寸/比例；禁止用构图、透视、标签或参照物让商品看起来明显大于、高于、厚于或小于标注尺寸；禁止将 2D 商品做成虚假 3D；SKU/数量/材质/颜色/配件必须准确。
+  - 《Misleading Content》：商品属性、尺寸、数量、价格必须与商品详情页一致；背景/布景不得制造错误数量或价值印象。
+  - 《Promote Products Accurately》：尺寸、重量、图案、数量、Logo 等不同通常不视为匹配商品。
+- 新增 `references/tiktok-us-size-fidelity-2026-12.md`（尺寸与比例真实性专项，含官方链接、换算公式、透视锁、SKU/数量锁、2D 平面锁、画后像素比例复测）。
+- **作废旧写法**：`Objective sizing only: describe scale through human or household anchors` 不再允许；不得随手用肩线/膝盖/桌面/门框作锚点。
+- 新增 **协议 11：Listing Spec & Proportion Truth**（Listing 规格硬锁、比例真值换算、参照物真实性锁、透视机位锁、SKU/数量锁、2D 平面锁、画后复测）。
+- `SKILL.md` 升级为 24 条铁律 / 五组结构，v16.0.0-size-fidelity；美区交付新增「Listing 规格核对表」。
+- `references/prompt-template.md` 重写美区模板：头部新增 `[Listing Spec Lock — Size & Proportion Fidelity]` 块；新增 Listing Spec Intake 换算表；交付闸门 37 → 43 项（新增 H 组尺寸真实性 6 项）；母婴模板同步升级。
+- `references/tiktok-us-compliance-2026-12.md` 新增红线 2A 尺寸真实性专项、18 项自检、更新防火墙 2 与首尾模板。
+- `references/ecommerce-universal-engine.md` 更新协议 1 运镜（取消低角度仰拍、改为平视慢摇/平行滑移）、协议 4 比例项、协议 7.2 防夸张清洗、协议 9D/9G，并追加协议 11。
+- `bin/validate_ecommerce_prompt.py` 升级 v16：新增 Listing Spec Lock、比例锚点绑定、数值换算依据、透视夸大词、Quantity & Variant Lock、Perspective Lock、2D Flatness Lock 等自动扫描；`[Listing Spec Lock]` 元数据块内的 Listing 原始尺寸允许出现（块外数字仍拦截）；品牌商标扫描限定正向段，避免限制清单误报。
+- `README.md` 更新版本与文件地图。
+
+---
+
 ## v15.0.0-gravity-anchor · 2026-12-12
 
 **重力锚定与深度层序双底线版（根治产品灵异悬空）**

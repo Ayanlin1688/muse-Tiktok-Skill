@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Muse v14 电商提示词硬检脚本（含 TikTok Shop 美区 2026-12 合规架构）
+"""Muse v16 电商提示词硬检脚本（TikTok Shop 美区 2026-12 合规 + 尺寸真实性）
 
 用途：在交付前对提示词文本做确定性扫描。
 
@@ -19,6 +19,13 @@
     10. 纯净原片声明缺失（无字幕/无价签）
     11. 解剖学约束缺失（左右各一只手）
     12. 成人主导者声明缺失
+    12A. 尺寸真实性（2026-12-20）：
+         - Listing Spec Lock 缺失
+         - 比例锚点未绑定 Listing 尺寸换算
+         - 透视夸大/广角畸变/鱼眼/低角度仰拍/前景放大
+         - Quantity & Variant Lock 缺失
+         - Perspective Lock 缺失
+         - 2D 商品缺少 2D Flatness Lock
   C. 抖音专有（--market cn）
     13. 光学底座缺失
     14. 限制清单缺失
@@ -86,7 +93,82 @@ CAMERA_PARAM_WHITELIST = [
 US_SIZE_CLAIM_WORDS = [
     r"\boversized\b", r"\bextra[\s-]?large\b", r"\bgiant\b", r"\bhuge\b",
     r"\bmassive\b", r"\bjumbo\b", r"\benormous\b", r"\bgigantic\b",
-    r"\bvery big\b", r"\bsuper[\s-]?large\b",
+    r"\bvery big\b", r"\bsuper[\s-]?large\b", r"\bsuper[\s-]?size\b",
+    r"\blife[\s-]?size\b", r"\bfull[\s-]?size\b", r"\bking[\s-]?size\b",
+    r"\bxxl\b", r"\bxl\b", r"\blarge\s+size\b", r"\bbig\s+size\b",
+    r"\bextra[\s-]?big\b", r"\bultra[\s-]?large\b",
+]
+
+# ------------------------------------------------- 美区尺寸真实性（2026-12-20）
+
+PERSPECTIVE_TRICKS = [
+    r"\bforced\s+perspective\b",
+    r"\bwide[\s-]?angle\s+(?:distortion|enlargement|exaggeration|stretch)\b",
+    r"\bclose[\s-]?up\s+wide[\s-]?angle\b",
+    r"\blow[\s-]?angle\s+(?:hero\s+)?shot\b",
+    r"\bfisheye\b",
+    r"\bforeground\s+enlargement\b",
+    r"\bproduct\s+appears?\s+(?:larger|bigger|smaller|taller|thicker|shorter|wider|narrower)\b",
+    r"\blooks?\s+(?:larger|bigger|smaller|taller|thicker)\b",
+    r"\bexaggerated\s+(?:scale|proportions?|size)\b",
+    r"\bperspective\s+(?:trick|distortion|exaggeration)\b",
+    r"\bsize\s+(?:exaggeration|trick)\b",
+    r"(?:广角畸变|透视夸大|强迫透视|前景放大|鱼眼|仰拍放大|产品显大|产品显小|夸大比例)",
+]
+
+LISTING_SPEC_MARKERS = [
+    r"\[listing\s+spec\s+lock\b",
+    r"\blisting\s+spec\s+lock\b",
+    r"\blisted\s+dimensions?\b",
+    r"\btrue[\s-]?to[\s-]?listing\b",
+    r"\bspec[\s-]?derived\b",
+]
+
+SPEC_DERIVED_MARKERS = [
+    r"\bderived\s+scale\s+anchor\b",
+    r"\bspec[\s-]?derived\b",
+    r"\bderived\s+from\s+the\s+(?:linked\s+)?listing\b",
+    r"\bproportion\s+truth\b",
+]
+
+PROPORTION_ANCHOR_MARKERS = [
+    r"\bshoulder\s+line\b", r"\bshoulder\b", r"\bknee\b", r"\bwaist\b",
+    r"\bchest\b", r"\blap\s+scale\b", r"\bforearm\b", r"\btabletop\s+footprint\b",
+    r"\bdoor\s+height\b", r"\bbaseboard\b", r"\bsofa\b", r"\bchair\b",
+    r"\bshelf\s+height\b", r"\bpalm[\s-]?sized\b", r"\bone[\s-]?hand\s+hold\b",
+    r"\breaches\s+(?:her|his|the)\b", r"\bup\s+to\s+(?:her|his)\b",
+    r"(?:齐肩|齐膝|齐腰|齐胸|手掌|前臂|桌面|沙发|门高|踢脚线)",
+]
+
+QUANTITY_VARIANT_MARKERS = [
+    r"\bquantity\s*&\s*variant\s+lock\b",
+    r"\blisted\s+pack\s+count\b",
+    r"\bexact(?:ly)?\s+(?:the\s+)?listed\s+(?:count|quantity)\b",
+    r"\bexactly\s+the\s+listed\s+quantity\b",
+    r"\bexact\s+quantity\b",
+]
+
+PERSPECTIVE_LOCK_MARKERS = [
+    r"\bperspective\s+lock\b",
+    r"\bno\s+forced\s+perspective\b",
+    r"\bsame\s+depth\s+plane\b",
+    r"\beye[\s-]?level\b",
+    r"\bnatural\s+perspective\b",
+]
+
+TWO_D_PRODUCT_MARKERS = [
+    r"\b2d\b", r"\bflat\b", r"\bsticker\b", r"\bposter\b", r"\bwall\s+art\b",
+    r"\bprinted\b", r"\bfelt\b", r"\bdecal\b", r"\bmural\b",
+    r"\bacrylic\s+(?:sign|plaque|print)\b",
+    r"(?:平面|毛毡|墙贴|贴纸|海报|印刷)",
+]
+
+FLATNESS_MARKERS = [
+    r"\b2d\s+flatness\s+lock\b",
+    r"\bstays?\s+flat\b",
+    r"\bflat,\s*thin\s+and\s+planar\b",
+    r"\bflat\s+and\s+planar\b",
+    r"\bno\s+fake\s+3d\s+relief\b",
 ]
 
 # 未成年人主导风险词
@@ -183,6 +265,9 @@ SCALE_CONSTANCY_MARKERS = [
 # 单实例排他标记（墙面装饰场景加强）
 SINGLE_INSTANCE_MARKERS = [
     r"\bexactly\s+one\s+(?:single\s+)?(?:physical\s+)?unit\b",
+    r"\bexactly\s+the\s+listed\s+(?:quantity|count)\b",
+    r"\bquantity\s*&\s*variant\s+lock\b",
+    r"\blisted\s+pack\s+count\b",
     r"\bno\s+second\s+(?:unit|tree|copy)\b",
     r"\bsingle[\s-]?instance\b",
     r"\bnever\s+(?:render|render\s+a\s+second|appear)\s+a\s+second\b",
@@ -226,11 +311,58 @@ def any_match(patterns, text: str) -> bool:
     return False
 
 
+def mask_listing_spec_block(text: str) -> str:
+    """屏蔽 [Listing Spec Lock ...] 元数据块，允许块内出现 Listing 原始尺寸数字。"""
+    pattern = re.compile(
+        r"\[Listing Spec Lock[^\]]*\].*?(?=\n\[|\Z)",
+        re.IGNORECASE | re.DOTALL,
+    )
+    return pattern.sub("<LISTING_SPEC_BLOCK>", text)
+
+
+def get_listing_spec_block(text: str) -> str:
+    m = re.search(
+        r"\[Listing Spec Lock[^\]]*\](.*?)(?=\n\[|\Z)",
+        text,
+        re.IGNORECASE | re.DOTALL,
+    )
+    return m.group(1) if m else ""
+
+
+def is_negated_sentence(text: str, idx: int) -> bool:
+    """判断命中词所在句子是否为禁止性表述（如 never use ... / no low-angle hero shot）。"""
+    start = max(
+        text.rfind(".", 0, idx),
+        text.rfind("\n", 0, idx),
+        text.rfind(";", 0, idx),
+        text.rfind("。", 0, idx),
+    ) + 1
+    ends = [
+        p for p in (
+            text.find(".", idx),
+            text.find("\n", idx),
+            text.find(";", idx),
+            text.find("。", idx),
+        ) if p != -1
+    ]
+    end = min(ends) if ends else len(text)
+    sentence = text[start:end]
+    return bool(
+        re.search(
+            r"\b(?:no|not|never|without|zero|avoid\w*|prohibit\w*|forbid\w*|"
+            r"forbidden|don't|does\s+not)\b|禁止|不要|不得|严禁|无",
+            sentence,
+            re.IGNORECASE,
+        )
+    )
+
+
 def scan_us_compliance(text: str, pos_part: str):
     """美区 TikTok Shop 2026-12 专有四层合规检查。"""
     errors = []
     warnings = []
     whole = text
+    pos_no_spec = mask_listing_spec_block(pos_part)
 
     # ---- 6. 未成年人主导风险
     has_minor = any_match(MINOR_WORDS, whole)
@@ -265,20 +397,106 @@ def scan_us_compliance(text: str, pos_part: str):
         for m in re.finditer(p, mask_camera(pos_part), re.IGNORECASE):
             errors.append(
                 f"[夸大尺寸词 -8分风险] 正向段命中 `{m.group(0)}`，"
-                f"改用 standard size / comfortable lap scale 等客观表述"
+                f"删除主观尺寸词；改用 Listing 实际尺寸换算出的 Derived scale anchor"
             )
 
-    # ---- 8. 第三方品牌商标
+    # ---- 7b. Listing 规格锁（2026-12-20 尺寸真实性）
+    if not any_match(LISTING_SPEC_MARKERS, whole):
+        errors.append(
+            "[Listing 规格锁缺失 / 尺寸真实性] 必须写 [Listing Spec Lock — Size & Proportion Fidelity]，"
+            "列出 Listing 标题/SKU/真实尺寸/件数/材质/颜色/配件"
+        )
+    else:
+        spec_block = get_listing_spec_block(whole)
+        dims_m = re.search(r"Listed\s+dimensions?\s*:\s*([^\n|]+)", spec_block, re.IGNORECASE)
+        dims_val = dims_m.group(1).strip() if dims_m else ""
+        dims_missing = (
+            not dims_val
+            or bool(re.search(r"\{|unknown|not\s+provided|pending|待核对|未提供", dims_val, re.IGNORECASE))
+        )
+        anchor_m = re.search(
+            r"Derived\s+scale\s+anchor\s*:\s*([^\n]+)",
+            spec_block,
+            re.IGNORECASE,
+        )
+        anchor_val = anchor_m.group(1).strip() if anchor_m else ""
+
+        if dims_missing:
+            if any_match(PROPORTION_ANCHOR_MARKERS, pos_no_spec) or any_match(PROPORTION_ANCHOR_MARKERS, spec_block):
+                errors.append(
+                    "[Listing 尺寸未知仍写比例锚点] Listing 尺寸缺失/待核对时，"
+                    "禁止使用肩线/膝盖/桌面/手掌等人物或家具比例锚点；改用 neutral framing with no size reference object"
+                )
+            else:
+                warnings.append(
+                    "[Listing 尺寸待核对] 未读取到真实 Listing 尺寸；交付前请补齐，否则无法做比例复测"
+                )
+        elif anchor_val and not re.search(r"neutral\s+framing", anchor_val, re.IGNORECASE):
+            if not re.search(
+                r"\b\d*\.\d+\b|\b\d+\s*/\s*\d+\b|standing\s+height|ratio",
+                anchor_val,
+                re.IGNORECASE,
+            ):
+                errors.append(
+                    "[比例锚点缺少数值换算依据] Derived scale anchor 必须写明换算比例"
+                    "（如 about 0.6 of her standing height）或 Listing 高度 ÷ 成人身高"
+                )
+
+    # ---- 7c. 比例锚点必须由 Listing 尺寸换算
+    if any_match(PROPORTION_ANCHOR_MARKERS, pos_part) and not any_match(SPEC_DERIVED_MARKERS, whole):
+        errors.append(
+            "[比例锚点未绑定 Listing / 尺寸真实性] 出现肩线/膝盖/桌面/手掌等比例锚点，"
+            "但没有由 Listing 实际尺寸换算；必须写 Derived scale anchor 并说明换算来源"
+        )
+
+    # ---- 7d. 透视夸大 / 广角畸变 / 低角度仰拍 / 前景放大
+    for p in PERSPECTIVE_TRICKS:
+        for m in re.finditer(p, pos_no_spec, re.IGNORECASE):
+            if is_negated_sentence(pos_no_spec, m.start()):
+                continue
+            errors.append(
+                f"[透视/比例夸大 / 尺寸真实性] 正向段命中 `{m.group(0)}`，"
+                f"禁止低角度仰拍/广角畸变/鱼眼/强迫透视/前景放大/产品显大显小"
+            )
+
+    # ---- 7e. Quantity & Variant Lock
+    if not any_match(QUANTITY_VARIANT_MARKERS, whole):
+        errors.append(
+            "[SKU/数量锁缺失 / 尺寸真实性] 必须写 Quantity & Variant Lock："
+            "精确等于 Listing 件数/变体，不得多件/少件/未列明配件"
+        )
+
+    # ---- 7f. Perspective Lock
+    if not any_match(PERSPECTIVE_LOCK_MARKERS, whole):
+        errors.append(
+            "[透视真实性锁缺失 / 尺寸真实性] 必须写 Perspective Lock："
+            "平视自然距离、同深度平面、无低角度仰拍/广角畸变/强迫透视/前景放大"
+        )
+
+    # ---- 7g. 2D 平面真实锁
+    if any_match(TWO_D_PRODUCT_MARKERS, whole) and not any_match(FLATNESS_MARKERS, whole):
+        errors.append(
+            "[2D 平面真实锁缺失 / 尺寸真实性] 平面/2D 商品必须写 2D Flatness Lock："
+            "保持扁平薄片，无假 3D 浮雕/压纹/层叠/旋转出厚度"
+        )
+
+    # ---- 7h. 模板占位符提醒
+    if re.search(r"\{[^}]+\}", whole):
+        warnings.append(
+            "[占位符未填] 提示词仍含 {…} 占位符，交付前必须替换为真实 Listing 规格/场景内容"
+        )
+
+    # ---- 8. 第三方品牌商标（只扫正向段，排除 [Listing Spec Lock] 元数据与末尾限制清单）
     brand_hit = False
     for p in BRAND_LOGOS:
-        for m in re.finditer(p, whole, re.IGNORECASE):
+        for m in re.finditer(p, pos_no_spec, re.IGNORECASE):
             brand_hit = True
             errors.append(
                 f"[品牌商标 -8~16分风险] 命中 `{m.group(0)}`，"
                 f"改为中性化描述（an American pickup truck / a standard smartphone）"
             )
             break
-    if brand_hit and any_match(BRAND_NEUTRAL_MARKERS, whole):
+    if brand_hit and any_match(BRAND_NEUTRAL_MARKERS, pos_no_spec):
         warnings.append("[品牌脱敏] 已出现中性化表述，请确认商标字样已完全移除")
 
     # ---- 9. 小黄车右下角安全区
@@ -429,7 +647,9 @@ def scan(text: str, market: str):
     warnings = []
     pos_part, neg_part = split_positive_and_negative(text)
 
-    masked_pos = mask_camera(pos_part)
+    pos_no_spec = mask_listing_spec_block(pos_part)
+    masked_pos_all = mask_camera(pos_part)
+    masked_pos_no_spec = mask_camera(pos_no_spec)
 
     # ---- 通用 4 类（只作用于正向段）
     for label, patterns in [
@@ -438,8 +658,9 @@ def scan(text: str, market: str):
         ("夸大/医疗/极限词违规", BANNED_CLAIMS),
         ("抽象AI摄影词", ABSTRACT_AI_WORDS),
     ]:
+        target = masked_pos_no_spec if label == "尺寸/数量数字违规" else masked_pos_all
         for pat in patterns:
-            for m in re.finditer(pat, masked_pos, flags=re.IGNORECASE):
+            for m in re.finditer(pat, target, flags=re.IGNORECASE):
                 errors.append(f"[{label}] 正向段命中 `{m.group(0)}`")
 
     # ---- 限制清单区只查带真实数字的硬违规

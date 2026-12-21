@@ -1,8 +1,9 @@
-# TikTok Shop 美区带货合规架构 · 2026年12月执行标准
+# TikTok Shop 美区带货合规架构 · 2026年12月执行标准（2026-12-20 尺寸真实性专项升级）
 
 > **本文件是美区提示词的唯一法定合规基准，优先级高于任何历史写法。**
-> 每次生成美区（TikTok Shop US）提示词，必须完整通过本文件的负向红线 + 正向白名单 + 12 项交付前自检。
-> 数据来源：2026 年 11–12 月真实处罚案例（5 张官方违规截图）与 CHR/PPS 双轨风控规则。
+> 每次生成美区（TikTok Shop US）提示词，必须完整通过本文件的负向红线 + 正向白名单 + 18 项交付前自检。
+> 数据来源：2026 年 11–12 月真实处罚案例（5 张官方违规截图）、CHR/PPS 双轨风控规则，以及 2026-12-20 核对的 TikTok Shop 官方 AIGC/误导内容/商品准确性政策。
+> **尺寸与比例专项见 `tiktok-us-size-fidelity-2026-12.md`（2026-12-20 最新官方口径）。**
 
 ---
 
@@ -43,6 +44,27 @@
 - ❌ **商品虚化**：产品全程只作模糊背景，没有清晰真实展示
 
 机审原理：AI 多模态会提取字幕、口播台词、画面物体与人体相对比例，自动与 Listing SKU 对账。
+
+### 红线 2A · 尺寸与比例真实性（2026-12-20 专项升级，官方最新口径）
+
+> 官方依据：
+> - TikTok Shop 学习中心《AIGC 商品图片要求（美国）》：https://seller.tiktokglobalshop.com/university/essay?identity=1&knowledge_id=5985989262411540
+> - TikTok Shop 学习中心《Misleading Content》：https://seller.tiktokshopglobalselling.com/university/essay?identity=1&role=1&region=us&knowledge_id=4581457528194817
+> - TikTok Shop 学习中心《Promote Products Accurately》：https://seller.tiktokshopglobalselling.com/university/essay?identity=1&role=1&region=us&knowledge_id=5769635937191681
+
+官方明确禁止（AIGC 视觉素材 / 商品图片与视频）：
+1. **不得改变商品真实尺寸、比例、厚度、容量、重量**；不得让商品看起来明显大于、高于、厚于或小于 Listing 标注尺寸。
+2. **不得使用构图、透视、标签或参照物**制造虚假尺寸比例；禁止把商品放在人、家具、房屋、车辆、门、墙旁边故意显大/显小。
+3. **不得用参照物/镜头夸大**：低角度仰拍、广角贴脸、前景放大、鱼眼畸变、强迫透视均属高风险。
+4. **不得将 2D 平面商品做成虚假 3D**：平面、亚克力、印刷品、贴纸、海报、墙面艺术、横幅、装饰画等不得被呈现为凸起、分层、压纹、浮雕、木纹或立体物品。
+5. **SKU / 套装 / 数量必须准确**：尺寸、重量、图案、数量、Logo、图片、印刷不同通常不视为匹配商品；不得多展示、少展示、重复展示或把单品展示成套装。
+6. **不得用其他主体替代所售商品**；不得展示商品不支持的配件、安装位置、兼容性或效果。
+
+**本 Skill 的硬性修正：**
+- 旧版「describe scale through human or household anchors」写法**作废**，不再允许随意用肩线/膝盖/桌面/门框作锚点。
+- 所有比例锚点必须由 **Listing 实际尺寸 ÷ 成人/参照物真实尺寸** 换算得出，并写入 `[Listing Spec Lock — Size & Proportion Fidelity]` 块。
+- Listing 尺寸未知时：**禁止编造数字、禁止使用人物/家具/门窗做比例参照**；改用中性无参照构图，并标注 `⚠ 待核对 Listing 尺寸`。
+- 详细换算表、透视锁、数量锁、2D 平面锁与画后复测方法见 `tiktok-us-size-fidelity-2026-12.md`。
 
 ### 红线 3 · 欺诈性 AI 合成内容（限流 / 0 播放 / 扣 8 分）
 - ❌ AI 渲染乱码英文、无意义拼写、畸变字符
@@ -166,10 +188,16 @@ The adult presenter leads all demonstrations in the foreground. A child appears 
 ### 防火墙 2 · 客观度量与防夸张词汇清洗（Size & Claim Purge）
 正则过滤词库：
 ```regex
-/\b(oversized|extra-large|extra large|giant|huge|massive|jumbo|100%|cure|cures|indestructible|unbreakable|bankrupt|cheapest|best|guaranteed|forever|miracle)\b/gi
+/\b(oversized|extra-large|extra large|giant|huge|massive|jumbo|enormous|gigantic|life-size|full-size|king-size|xxl|xl|super-size|100%|cure|cures|indestructible|unbreakable|bankrupt|cheapest|best|guaranteed|forever|miracle)\b/gi
 ```
-自动替换为：
-`standard size` → `ergonomic tabletop scale` → `solid build` → `practical daily fit` → `comfortable lap scale`
+**不再自动替换成随意的「lap scale / tabletop footprint / forearm length」**（这类锚点若未经 Listing 尺寸换算，仍会构成虚假比例）。
+替换原则：
+- 删除所有主观尺寸词；
+- 只用 `[Listing Spec Lock]` 中由真实尺寸换算出的 `Derived scale anchor`；
+- 无法取得 Listing 尺寸时，使用 `neutral framing with no size reference object`（中性无参照构图），并标注待核对。
+
+**透视/比例违规词库（正向段禁止，否定式除外）：**
+`forced perspective, wide-angle distortion, fisheye, low-angle hero shot, foreground enlargement, close-up wide-angle, product appears larger, product appears smaller, looks bigger, looks smaller, exaggerated scale, exaggerated proportions, perspective trick`
 
 ### 防火墙 3 · 纯净原片指令注入（Clean Footage Directive）
 每条美区提示词 L5 闸门强制追加：
@@ -189,7 +217,7 @@ Shot on an Apple iPhone 17 Pro Max main wide camera, 9:16 vertical, native bt709
 
 ---
 
-## 六、12 项交付前自检（任何一项 FAIL 禁止交付）
+## 六、18 项交付前自检（任何一项 FAIL 禁止交付）
 
 | # | 检查项 | FAIL 条件 |
 |---|---|---|
@@ -205,6 +233,12 @@ Shot on an Apple iPhone 17 Pro Max main wide camera, 9:16 vertical, native bt709
 | 10 | 品牌商标 | 特写 Tesla / Ford / Apple / Samsung 等 Logo |
 | 11 | 小黄车安全 | 未预留右下角安全区 |
 | 12 | 生活切片感 | 动作是死板广告摆拍而非自然生活使用 |
+| **13** | **Listing 规格完整** | 未读取 Listing 标题/SKU/尺寸/数量/材质/颜色/附件，或凭空编造 |
+| **14** | **比例锚点来源** | 使用肩/膝/腰/手掌/桌面/门框等锚点，但没有由 Listing 尺寸换算；或 Listing 未知仍写锚点 |
+| **15** | **透视真实性** | 出现低角度仰拍、广角贴脸、鱼眼、强迫透视、前景放大、产品显大/显小 |
+| **16** | **SKU/数量/套装** | 画面件数 ≠ Listing 数量；出现未列明颜色/型号/配件；展示不同尺寸样品 |
+| **17** | **2D 平面真实** | 平面商品被做成 3D 浮雕/层叠/厚板/旋转出厚度 |
+| **18** | **画后比例复测** | 首帧产品/成人像素高度比与 Listing 比例误差 > ±10% |
 
 ---
 
@@ -212,10 +246,16 @@ Shot on an Apple iPhone 17 Pro Max main wide camera, 9:16 vertical, native bt709
 
 ### 头部（放在提示词最前）
 ```text
-[TikTok Shop US Compliance Lock — December 2026]
+[TikTok Shop US Compliance Lock — December 2026 · Size Fidelity Edition]
 Adult presenter only: a 25-42 year old American creator leads every demonstration and delivers all spoken dialogue in a warm natural American adult voice. If a child appears at all, the child stays in the soft-focus background, never addressing the lens, never speaking, occupying well under twenty percent of frame time.
-Single-product fidelity: only the one linked listing product appears in frame. This product's proportions, colors, closures and materials strictly reflect the linked TikTok Shop listing.
-Objective sizing only: describe scale through human or household anchors, never through numeric units or subjective size adjectives.
+Single-product fidelity: only the linked listing product appears in frame, in the exact listed variant and quantity. This product's proportions, colors, closures, material and included accessories strictly reflect the linked TikTok Shop listing.
+True-to-listing sizing only: all scale and proportion must be derived from the linked listing's actual dimensions. Never use composition, perspective, labels or reference objects to make the product look larger, taller, thicker, smaller or lighter than listed.
+[Listing Spec Lock — Size & Proportion Fidelity]
+Linked listing: {exact listing title} | SKU variant: {exact SKU} | Listed dimensions: {exact dimensions from listing — metadata only, never render as on-screen text or speak aloud} | Listed pack count: {exact count} | Listed material: {material} | Listed color: {color} | Listed accessories: {exact included accessories}.
+Proportion Truth: the product's rendered size, height, width, thickness and capacity must exactly match the linked listing's stated dimensions. Derived scale anchor: {only if listing dimensions are known — spec-derived truthful anchor; if unknown write "neutral framing with no size reference object"}. Product and reference object share the same depth plane.
+Perspective Lock: eye-level camera at a natural standing distance; no low-angle hero shot, no wide-angle distortion, no fisheye, no forced perspective, no foreground enlargement; product and any reference object share the same depth plane; no zoom that changes apparent product size.
+Quantity & Variant Lock: exactly {listed count} unit(s) of {listed variant}; no extra units, no unlisted colors, no unlisted accessories, no different size sample.
+2D Flatness Lock (if product is flat/2D): the product stays flat, thin and planar; no fake 3D relief, no embossed texture, no raised layers, no popped-out thickness, no rotation that invents depth.
 ```
 
 ### 尾部（L5 闸门末尾）
@@ -223,7 +263,7 @@ Objective sizing only: describe scale through human or household anchors, never 
 Listing Compliance Note: Proportions, colors, components and materials strictly reflect the linked TikTok Shop listing.
 Clean Footage: entirely free of on-screen text, subtitles, discount stickers, floating price badges and watermarks. Lower-right corner kept completely clear for the TikTok Shop orange basket.
 Anatomical Integrity: exactly two natural human hands, one left and one right, five fingers each, zero extra limbs, zero anatomical distortion.
-Restrictions: solo minor presenting, child voiceover, child endorsing the product, oversized, extra-large, giant, huge, massive, 100%, unbreakable, indestructible, cures, guaranteed, forever, cheapest, factory bankrupt, on-screen text, subtitles, price stickers, countdown bubbles, lower-right corner obstruction, brand logos of Tesla, Ford, Toyota, BMW, Mercedes, Apple, Samsung, glossy plastic skin, waxy forehead sheen, third hand, extra fingers, product morphing, different product category, numeric size labels, specific prices.
+Restrictions: solo minor presenting, child voiceover, child endorsing the product, oversized, extra-large, giant, huge, massive, jumbo, life-size, full-size, king-size, xl, xxl, 100%, unbreakable, indestructible, cures, guaranteed, forever, cheapest, factory bankrupt, on-screen text, subtitles, price stickers, countdown bubbles, lower-right corner obstruction, brand logos of Tesla, Ford, Toyota, BMW, Mercedes, Apple, Samsung, glossy plastic skin, waxy forehead sheen, third hand, extra fingers, product morphing, different product category, numeric size labels, specific prices, forced perspective, wide-angle distortion, fisheye, low-angle hero shot, foreground enlargement, close-up wide-angle, product appears larger than listing, product appears smaller than listing, extra units beyond listed pack count, unlisted variant, unlisted accessories, fake 3D relief, embossed texture, raised layers, popped-out thickness, rotating 2D product as 3D.
 ```
 
 ---
@@ -239,4 +279,5 @@ Restrictions: solo minor presenting, child voiceover, child endorsing the produc
 | 人设年龄 | 模糊 | **锁定 25–42 岁成年人** |
 | 解剖学 | 提第三只手 | **升级为左右各一、五指的确定性约束** |
 | 正向白名单 | 无 | **新增** 母婴/节日类合法结构、主观口播句式库 |
-| 自检项 | 26 项通用 | **新增 12 项美区专有 Pre-Flight** |
+| 自检项 | 26 项通用 | **12 项美区专有 Pre-Flight + 6 项尺寸真实性硬检 = 18 项** |
+| **尺寸真实性（2026-12-20）** | 只禁数字尺寸与 oversized，仍用随意的人体/家居锚点 | **新增 Listing Spec Lock + 真值比例换算 + 透视锁 + SKU/数量锁 + 2D 平面锁 + 画后复测；旧「human/household anchors」写法作废** |

@@ -1,4 +1,4 @@
-# 全类目电商一致性与实拍质感写死协议（v14.0 美区合规内置版）
+# 全类目电商一致性与实拍质感写死协议（v16.0 美区合规 + 尺寸真实性版）
 
 > 本协议基于海量真实电商带货视频、汽车工具灯（点亮外壳吞噬/机械变形）、充气气球圣诞树（零件拆解图导致游泳圈变异）、毛毡圣诞树（100%成功标杆）等多轮实测逐帧复盘，并内置 TikTok Shop 美区 2026-12 官方合规架构。
 > 解决的核心痛点：**多图输入零件特征平均化、未装配图导致变异、视角漂移致透视畸变、缺少剧情与运镜感、20s/30s跨段二次三次突变、美区四条一票否决红线扣分。**
@@ -25,9 +25,9 @@
 - **写死规则**：
   1. **严禁极端畸变视角**：禁止正上方垂直俯拍、端头轴向透视；
   2. **锁定三大黄金展示视点（View Lock）**：
-     - **V-Hero（45° 主视侧景）**：机位位于产品 45° 侧前上方，高度与人眼或手持齐平，完整展现产品的正面发光面/标签面与立体厚度；
-     - **V-Orbit（低仰慢摇弧形运镜）**：从齐胸/齐腰低仰角（Low Angle 15°）缓缓向上平移，展现产品挺拔丰满轮廓；
-     - **V-Push（定向平滑推轨）**：镜头沿直线缓缓推进 15–20cm，聚焦手部与产品材质的物理交互，背景产生真实自然的纵深位移。
+     - **V-Hero（45° 主视侧景）**：机位位于产品 45° 侧前方、与产品中段或人眼平视齐平，完整展现产品的正面发光面/标签面与真实比例；
+     - **V-Orbit（平视慢摇弧形运镜）**：保持与产品中段/人物平视高度，缓慢弧形平移，展现产品真实轮廓；**禁止低角度仰拍/俯拍夸大**；
+     - **V-Slide（平行滑移）**：镜头沿产品平面方向缓慢平移或轻微后拉，保持产品与参照物的相对像素比例不变；**禁止推近变焦放大产品**。
   3. **单镜头单向平滑移动（Single Smooth Vector）**：10 秒单段内只允许一个方向的平滑运镜（推进、侧移或弧形轻摇），严禁 3 秒内来回晃动或突然切镜。
 
 ---
@@ -62,7 +62,7 @@
 2. `3D 宏观几何外廓`：实心饱满圆锥体 / 10:1 纤细笔直长杆 / 刚性瓶身。
 3. `色彩分区与连续性`：主色与辅色边界清晰，主功能面（如黄色发光条/绿色叶片）连续不被截断。
 4. `组件白名单（Whitelist）`：点名顶饰金星、挂饰，严禁脑补白名单外物品。
-5. `人体/家居相对比例（绝对零尺寸数字）`：高到站立幼儿胸前 / 占后备箱一半，严禁写 cm/inch 等数字。
+5. `Listing 尺寸换算比例`：所有比例锚点必须由挂车 Listing 的实际尺寸 ÷ 成人/参照物真实尺寸换算得出；除 `[Listing Spec Lock]` 元数据块外严禁写 cm/inch 等数字；Listing 未知时使用 `neutral framing with no size reference object`，禁止随手写肩/膝/桌/门锚点。
 
 #### 4.2 人物身份不变量（Immutable Persona Passport）：
 - 跨场景全片冻结人物特征：发型发饰、固定耳饰、服装材质与颜色（如纯棉海军蓝长袖卫衣 + 浅灰色束口长裤）、自然微表情，全片绝对不换衣服、不换发型。
@@ -97,8 +97,9 @@ A young child plays quietly in the soft-focus background, never looking at the l
 ```
 
 #### 7.2 客观度量清洗（Size & Claim Purge）→ 注入 L2 产品层
-禁用词库：`oversized / extra-large / giant / huge / massive / jumbo / enormous / gigantic`
-替换方案：`comfortable lap scale / standard tabletop footprint / forearm length / one-hand hold / standard shelf height`
+禁用词库：`oversized / extra-large / giant / huge / massive / jumbo / enormous / gigantic / life-size / full-size / king-size / xl / xxl / super-size`
+替换方案：**不再自动替换成 `comfortable lap scale / tabletop footprint / forearm length` 等随意锚点**；必须使用 `[Listing Spec Lock]` 中由真实尺寸换算出的 `Derived scale anchor`；Listing 未知则用 `neutral framing with no size reference object`。
+尺寸真实性完整协议见 **协议 11** 与 `references/tiktok-us-size-fidelity-2026-12.md`。
 
 #### 7.3 纯净原片与小黄车安全区（Clean Footage）→ 注入 L5 闸门
 ```text
@@ -155,10 +156,10 @@ Depth Order Lock: {the presenter stands clearly in front of the wall-mounted pro
 - 手持类：`the product is in the presenter's hand, the hand occludes the product edge correctly`
 
 #### 9D. 尺度守恒锁（Scale Constancy Lock）
-产品相对人物必须有固定基准，全片不得缩放：
+产品相对人物必须有由 Listing 尺寸换算出的固定基准，全片不得缩放；禁止随手写肩线/膝盖/桌面锚点：
 
 ```text
-Scale Constancy: the product's apparent height stays fixed relative to the presenter — {its top edge sits at her shoulder line / its base reaches her knee / it spans from her waist to her chin} across the entire clip, with zero zoom drift and zero size jump between cuts.
+Scale Constancy: the product's apparent height stays fixed at the spec-derived anchor — {only if listing dimensions are known: derived truthful anchor; if unknown: neutral framing with no size reference object} — across the entire clip, with zero zoom drift and zero size jump between cuts.
 ```
 
 #### 9E. 支撑方式白名单（Support Whitelist）
@@ -188,11 +189,11 @@ Scale Constancy: the product's apparent height stays fixed relative to the prese
 Wall-Flush Lock: the flat felt tree is pressed perfectly flush against the painted interior wall, with the wall surface visibly continuous above, below and around every branch tier. A thin contact shadow traces the entire outer silhouette. The tree never floats in front of the wall plane, never appears semi-transparent, and never renders a second copy anywhere in the room. The presenter stands clearly in front of the tree at all times.
 ```
 
-#### 9G. 单实例排他（Single-Instance Exclusivity）· 墙面装饰场景加强
+#### 9G. 数量与变体排他（Exact Quantity & Variant Exclusivity）· 墙面装饰场景加强
 墙面装饰的模型先验里有「壁纸重复铺满」的倾向，必须额外封杀：
 
 ```text
-Exactly one single unit of the product exists anywhere in the room. No second tree, no repeated wall pattern, no mirrored copy, no partial duplicate at the frame edge.
+Exactly the listed pack count of the single linked SKU exists in the room — for a single-unit listing: exactly one unit; for a multi-pack listing: exactly the listed count. No extra unit, no repeated wall pattern, no mirrored copy, no partial duplicate at the frame edge, no unlisted variant.
 ```
 
 限制清单同步封杀：`floating product, hovering object, ghosted duplicate, second unit, repeated wall pattern, translucent overlay, product slicing through the body, product behind the presenter while overlapping her, size jump, scale drift, product suspended in mid-air`
@@ -212,3 +213,29 @@ Exactly one single unit of the product exists anywhere in the room. No second tr
 | 5 | **全片只有它一个吗？** | 9G | 产品自我复制 |
 
 这五问不需要写进提示词正文，但**生成提示词时必须先在心里答一遍，答不出就补写对应段落**。
+
+---
+
+### 协议 11：Listing 尺寸真实性与透视锁（Listing Spec & Proportion Truth）★★★ 全类目通用，2026-12-20 最新
+
+> **官方依据**：TikTok Shop 学习中心《AIGC 商品图片要求（美国）》明确禁止用构图、透视、标签或参照物让商品看起来明显大于/高于/厚于/小于标注尺寸；禁止将 2D 商品做成虚假 3D；要求 SKU/数量/材质/颜色/配件准确。完整换算表与自检见 `references/tiktok-us-size-fidelity-2026-12.md`。
+
+#### 11A. Listing 规格读取（Listing Spec Intake）
+美区生成前必须从挂车 Listing 读取并写入 `[Listing Spec Lock — Size & Proportion Fidelity]`：
+`listing_title` / `sku_variant` / `listed_dimensions` / `listed_pack_count` / `listed_material` / `listed_color` / `listed_accessories`。
+缺失时不得编造数字，也不得使用人物/家具/门窗比例锚点；标注 `⚠ 待核对 Listing 尺寸`，改用中性无参照构图。
+
+#### 11B. 比例真值换算（Spec-to-Scene Scale）
+`画面产品高度 / 画面成人高度 = Listing 产品高度 / 成人真实身高`。只有换算后才允许写定性锚点（如 `top reaches around the presenter's chest`）；参照物必须真实、已知尺寸、与产品同一深度平面；禁止用小件放人旁显大、前景放大、儿童/宠物/不同尺寸家具制造虚假比例。
+
+#### 11C. 透视与机位锁（Perspective Lock）
+平视产品中段或成人平视，自然站立距离；禁止 `forced perspective / wide-angle distortion / fisheye / low-angle hero shot / foreground enlargement / close-up wide-angle / product appears larger or smaller / exaggerated scale`。全片 `Scale Constancy`，禁止推近变焦导致产品视觉放大。
+
+#### 11D. SKU / 数量 / 套装锁（Quantity & Variant Lock）
+只展示挂车 SKU 的颜色/型号/尺寸/图案/材质；件数严格等于 `listed_pack_count`；不得展示未列明配件、颜色、型号；不得展示不同尺寸样品（若必须展示样品，需明确标注且不包含 Listing 全部商品；本 Skill 默认不用）。
+
+#### 11E. 2D 平面真实锁（2D Flatness Lock）
+毛毡树、墙贴、贴纸、海报、印刷品、横幅、装饰画等平面商品必须保持扁平薄片；禁止凸起、浮雕、压纹、木纹立体、分层悬浮、旋转出厚度或假 3D 体积。
+
+#### 11F. 画后像素比例复测（Pixel Ratio QA）
+首帧/关键帧：`产品像素高度 / 同深度平面成人像素高度` 与 `Listing 产品高度 / 成人估算身高` 误差 **≤ ±10%**；同时核对长宽比、厚度/容量、SKU 颜色、套装件数、2D 是否被做成 3D、透视是否夸大。超差 → 重生成或调整机位。

@@ -189,16 +189,18 @@ python bin/validate_ecommerce_prompt.py --market cn --file prompt.txt
 
 ```
 muse-video-prompt-skill/
-├── SKILL.md                              # 入口：六条铁律 + 五步工作流
+├── SKILL.md                              # 入口：24 条铁律 + 工作流
 ├── CONSTITUTION.md                       # 六条设计原则
 ├── README.md
 ├── CHANGELOG.md                          # 版本演进记录
 ├── LICENSE
 │
 ├── references/                           # 按需加载的领域知识
-│   ├── ecommerce-universal-engine.md     # ★ 一致性协议 + 实拍光学模型 + T1–T5 品类槽位
-│   ├── prompt-template.md                # ★ 5L 装配结构 + 24 项闸门 + 现象改法
+│   ├── ecommerce-universal-engine.md     # ★ 一致性协议 + 重力锚定 + 尺寸真实性协议
+│   ├── prompt-template.md                # ★ 5L 装配结构 + 43 项闸门 + Listing Spec Lock
 │   ├── douyin-vs-tiktok-rules.md         # ★ 双平台隔离矩阵 + 钩子库 + 合规红线
+│   ├── tiktok-us-compliance-2026-12.md   # ★ 美区 2026-12 合规架构（18 项自检）
+│   ├── tiktok-us-size-fidelity-2026-12.md # ★ 美区尺寸与比例真实性专项（2026-12-20）
 │   ├── personal-defaults.md              # 默认项全表
 │   ├── consistency.md                    # 人物一致性写法
 │   ├── dialogue.md                       # 四档语种与台词写法
@@ -255,8 +257,8 @@ muse-video-prompt-skill/
 
 ## 常见问题
 
-**Q：为什么提示词里不许写尺寸数字？**
-A：TikTok Shop 会比对视频里的产品视觉比例与后台 Listing 参数。写了尺寸，AI 稍微画大一点就判「货不对板」，一次扣 8 分。改用「一只手能握住」「铺满单人沙发」这类相对参照。
+**Q：为什么提示词里不许写尺寸数字？尺寸不符怎么防？**
+A：TikTok Shop 会比对视频里的产品视觉比例与后台 Listing 参数。写了尺寸，AI 稍微画大一点就判「货不对板」，一次扣 8 分。正确做法不是随手写「一只手能握住」这类锚点，而是先读取 Listing 的真实尺寸，按「产品高度 ÷ 成人/参照物真实尺寸」换算比例，写进 `[Listing Spec Lock]` 元数据块，并锁死平视透视、SKU/数量、2D 平面真实性；成片后按像素比例复测（误差 ≤ ±10%）。Listing 尺寸未知时禁止编造，改用中性无参照构图。
 
 **Q：为什么不建议在 10 秒里做开盖又盖回？**
 A：实测必崩。10 秒内连续拆装会导致瓶盖丢失、瓶身变形、手指粘连。要展示开盖状态，拆成独立一段，以「已开盖」开场。
@@ -265,7 +267,7 @@ A：实测必崩。10 秒内连续拆装会导致瓶盖丢失、瓶身变形、�
 A：不建议。一是模型对英文的物理与光学描述理解更准；二是语种混用容易带出中式叙事节奏，成片不像美区本地内容。
 
 **Q：能保证产品和人物 100% 一致吗？**
-A：不能，这是模型能力边界。本 Skill 做的是把能控的部分控到极致——物理不变量、部件白名单、穿戴物点名、动作分级、24 项闸门。要真正锁脸，换强参考通道。
+A：不能，这是模型能力边界。本 Skill 做的是把能控的部分控到极致——物理不变量、部件白名单、穿戴物点名、动作分级、43 项闸门。要真正锁脸，换强参考通道。
 
 **Q：我换品类还要改 Skill 吗？**
 A：不用。按 T1–T5 判定档位，套对应交互语法即可。
@@ -274,7 +276,7 @@ A：不用。按 T1–T5 判定档位，套对应交互语法即可。
 
 ## 版本
 
-当前版本 **v7.0.0-independent**，完整演进见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本 **v16.0.0-size-fidelity**，完整演进见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 

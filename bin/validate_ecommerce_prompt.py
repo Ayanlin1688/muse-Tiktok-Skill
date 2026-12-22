@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Muse v17 电商提示词硬检脚本（TikTok Shop 美区 2026-12 合规 + 尺寸真实性 + 社区准则/广告政策）
+"""Muse v18 电商提示词硬检脚本（TikTok Shop 美区 2026-12 合规 + 形态因子 + 尺寸真实性 + 社区准则/广告政策）
 
 用途：在交付前对提示词文本做确定性扫描。
 
@@ -169,6 +169,40 @@ FLATNESS_MARKERS = [
     r"\bflat,\s*thin\s+and\s+planar\b",
     r"\bflat\s+and\s+planar\b",
     r"\bno\s+fake\s+3d\s+relief\b",
+]
+
+# ------------------------------------------------- 形态因子 & 防超大构型（2026-12-22）
+
+FORM_FACTOR_MARKERS = [
+    r"\bproduct\s+form\s+factor\s*:",
+    r"\bform\s+factor\s*:",
+]
+
+SCALE_GUARD_MARKERS = [
+    r"\bscale\s+guard\s*:",
+]
+
+FORM_FACTOR_LOCK_MARKERS = [
+    r"\bform\s+factor\s+lock\s*:",
+]
+
+THREE_D_FORM_MARKERS = [
+    r"\bfull[\s-]?standing\b",
+    r"\bstanding\s+assembled\b",
+    r"\bassembled\s+inflatable\b",
+    r"\binflatable\s+standing\b",
+    r"\bfreestanding\b",
+    r"\bstanding\s+tree\b",
+    r"\b3d\s+standing\b",
+    r"\bstanding\s+3d\b",
+    r"\bthree[\s-]?dimensional\s+(?:tree|balloon|volume)\b",
+    r"\b3d\s+volumetric\s+(?:tree|balloon)\b",
+    r"\bvolume\s+tree\b",
+]
+
+FLAT_TITLE_MARKERS = [
+    r"\bflat\b", r"\b2d\b", r"\bsticker\b", r"\bposter\b", r"\bwall\s+art\b",
+    r"\bprinted\b", r"\bdecal\b", r"\bfelt\b",
 ]
 
 # ------------------------------------------------- 社区准则 & 广告政策（2026-12-21）
@@ -380,6 +414,66 @@ def mask_community_lock_block(text: str) -> str:
     return pattern.sub("<COMMUNITY_AD_LOCK>", text)
 
 
+_DIM_UNIT_RE = r'(?:inches?|inch|in|"|”|cm|mm|ft|feet|foot)(?![a-z])'
+
+
+def _to_cm(value: float, unit: str) -> float:
+    u = unit.lower().strip()
+    if u in ("cm", "centimeter", "centimeters"):
+        return value
+    if u == "mm":
+        return value / 10.0
+    if u in ("ft", "feet", "foot"):
+        return value * 30.48
+    return value * 2.54  # inches, inch, in, ", ”
+
+
+def parse_height_cm(dims: str):
+    """从 Listing dimensions 文本解析产品高度（cm）；取第一个数值作为高度。"""
+    if not dims:
+        return None
+    m = re.search(
+        r"(\d+(?:\.\d+)?)\s*(" + _DIM_UNIT_RE + r")?\s*(?:x|×|\*)\s*(\d+(?:\.\d+)?)\s*(" + _DIM_UNIT_RE + r")?",
+        dims,
+        re.IGNORECASE,
+    )
+    if m:
+        unit = m.group(2) or m.group(4)
+        if unit:
+            return _to_cm(float(m.group(1)), unit)
+    m = re.search(r"(\d+(?:\.\d+)?)\s*(" + _DIM_UNIT_RE + r")", dims, re.IGNORECASE)
+    if m:
+        return _to_cm(float(m.group(1)), m.group(2))
+    return None
+
+
+def parse_presenter_height_cm(spec_block: str):
+    m = re.search(
+        r"Presenter\s+height\s*:\s*(\d+(?:\.\d+)?)\s*(" + _DIM_UNIT_RE + r")",
+        spec_block,
+        re.IGNORECASE,
+    )
+    if m:
+        return _to_cm(float(m.group(1)), m.group(2))
+    return None
+
+
+def parse_anchor_ratio(anchor: str):
+    if not anchor:
+        return None
+    m = re.search(
+        r"(\d*\.?\d+)\s*(?:of\s+(?:the\s+)?(?:presenter|adult|her|his|woman|man)[’']?s?\s+standing\s+height|of\s+(?:her|his|the)\s+standing\s+height|standing\s+height|ratio)",
+        anchor,
+        re.IGNORECASE,
+    )
+    if m:
+        return float(m.group(1))
+    m = re.search(r"(\d*\.?\d+)\s*:\s*1\b", anchor)
+    if m:
+        return float(m.group(1))
+    return None
+
+
 def is_negated_sentence(text: str, idx: int) -> bool:
     """判断命中词所在句子是否为禁止性表述（如 never use ... / no low-angle hero shot）。"""
     start = max(
@@ -459,6 +553,18 @@ def scan_us_compliance(text: str, pos_part: str):
         )
     else:
         spec_block = get_listing_spec_block(whole)
+        pos_no_blocks = mask_community_lock_block(pos_no_spec)
+        ff_m = re.search(r"Product\s+form\s+factor\s*:\s*([^\n|]+)", spec_block, re.IGNORECASE)
+        ff_val = ff_m.group(1).strip() if ff_m else ""
+        if not ff_val or "{" in ff_val:
+            errors.append(
+                "[形态因子缺失] 必须写 Product form factor：2D flat sheet / flat balloon / 3D dimensional / 3D assembled / kit"
+            )
+        presenter_cm = parse_presenter_height_cm(spec_block)
+        if presenter_cm is None:
+            errors.append(
+                "[Presenter height 缺失] Listing Spec Lock 必须写 Presenter height: {cm}，用于比例真值校验"
+            )
         dims_m = re.search(r"Listed\s+dimensions?\s*:\s*([^\n|]+)", spec_block, re.IGNORECASE)
         dims_val = dims_m.group(1).strip() if dims_m else ""
         dims_missing = (
@@ -473,25 +579,66 @@ def scan_us_compliance(text: str, pos_part: str):
         anchor_val = anchor_m.group(1).strip() if anchor_m else ""
 
         if dims_missing:
+            errors.append(
+                "[Listing 尺寸未提供 / 禁止投放] 未读取到真实 Listing 尺寸；美区提示词不得交付投放，必须补齐 Listing 原始尺寸"
+            )
             if any_match(PROPORTION_ANCHOR_MARKERS, pos_no_spec) or any_match(PROPORTION_ANCHOR_MARKERS, spec_block):
                 errors.append(
                     "[Listing 尺寸未知仍写比例锚点] Listing 尺寸缺失/待核对时，"
                     "禁止使用肩线/膝盖/桌面/手掌等人物或家具比例锚点；改用 neutral framing with no size reference object"
                 )
-            else:
-                warnings.append(
-                    "[Listing 尺寸待核对] 未读取到真实 Listing 尺寸；交付前请补齐，否则无法做比例复测"
-                )
         elif anchor_val and not re.search(r"neutral\s+framing", anchor_val, re.IGNORECASE):
-            if not re.search(
-                r"\b\d*\.\d+\b|\b\d+\s*/\s*\d+\b|standing\s+height|ratio",
-                anchor_val,
-                re.IGNORECASE,
-            ):
+            ratio = parse_anchor_ratio(anchor_val)
+            if ratio is None:
                 errors.append(
                     "[比例锚点缺少数值换算依据] Derived scale anchor 必须写明换算比例"
-                    "（如 about 0.6 of her standing height）或 Listing 高度 ÷ 成人身高"
+                    "（如 about 0.78 of her standing height）或 Listing 高度 ÷ 成人身高"
                 )
+            else:
+                height_cm = parse_height_cm(dims_val)
+                if height_cm is None:
+                    errors.append(
+                        "[Listing 尺寸无法解析] 无法从 Listed dimensions 读取高度；请用清晰的 `高 x 宽 单位` 格式"
+                    )
+                elif presenter_cm:
+                    expected = height_cm / presenter_cm
+                    if abs(ratio - expected) / expected > 0.15:
+                        errors.append(
+                            f"[比例换算不一致] Derived scale anchor 写 {ratio:.2f}，"
+                            f"按 Listing {height_cm:.1f}cm ÷ Presenter {presenter_cm:.1f}cm 应为 {expected:.2f}；"
+                            f"误差超过 15%，疑似复制示例或未按 Listing 换算"
+                        )
+
+        # 形态因子与 3D/2D 形态一致性
+        title_m = re.search(r"Linked\s+listing\s*:\s*([^\n|]+)", spec_block, re.IGNORECASE)
+        title_val = title_m.group(1).strip() if title_m else ""
+        flat_ff = bool(re.search(r"\b(?:2d|flat)\b", ff_val, re.IGNORECASE))
+        if title_val and any_match(FLAT_TITLE_MARKERS, title_val) and not flat_ff:
+            errors.append(
+                "[形态分类错误] Listing 标题含 flat/2D/sticker/poster/print/decal/felt，"
+                "Product form factor 必须归为 2D flat sheet 或 flat balloon"
+            )
+        if flat_ff:
+            if not any_match(FLATNESS_MARKERS, whole):
+                errors.append(
+                    "[2D 平面真实锁缺失 / 形态因子] 2D/flat 商品必须写 2D Flatness Lock"
+                )
+            for p in THREE_D_FORM_MARKERS:
+                for m in re.finditer(p, pos_no_blocks, re.IGNORECASE):
+                    if is_negated_sentence(pos_no_blocks, m.start()):
+                        continue
+                    errors.append(
+                        f"[2D/3D 形态不符 / 形态因子] 正向段出现 `{m.group(0)}`；"
+                        f"flat/2D Listing 禁止呈现 full standing / standing assembled / freestanding / 3D volumetric 形态"
+                    )
+        if not any_match(SCALE_GUARD_MARKERS, whole):
+            errors.append(
+                "[Scale Guard 缺失 / 防超大构型] Listing Spec Lock 必须写 Scale Guard: never present the product larger than listed dimensions; ..."
+            )
+        if not any_match(FORM_FACTOR_LOCK_MARKERS, whole):
+            errors.append(
+                "[Form Factor Lock 缺失 / 形态因子] Listing Spec Lock 必须写 Form Factor Lock: ...（flat balloon 必须明确 one flat single-layer foil balloon with thin inflated film）"
+            )
 
     # ---- 7c. 比例锚点必须由 Listing 尺寸换算
     if any_match(PROPORTION_ANCHOR_MARKERS, pos_part) and not any_match(SPEC_DERIVED_MARKERS, whole):

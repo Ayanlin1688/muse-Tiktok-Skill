@@ -3,7 +3,7 @@
 > 本文件是提示词装配车间。所有电商视频提示词按 **L1→L5 五层** 自上而下装配，每层只解决一类问题，层与层之间不重叠。
 > 正向段只写「会发生什么」，禁止项全部集中在 L5，避免语义打架。
 >
-> **美区（TikTok Shop US）额外强制**：头部必须带 `[TikTok Shop US Compliance Lock — December 2026 · Size Fidelity Edition]` 与 `[Listing Spec Lock — Size & Proportion Fidelity]` 块，尾部必须带 Listing + Clean Footage + Anatomical Integrity 三段声明。
+> **美区（TikTok Shop US）额外强制**：头部必须带 `[TikTok Shop US Compliance Lock — December 2026 · Size Fidelity Edition]` 与 `[Listing Spec Lock — Size, Form Factor & Proportion Fidelity]` 块，尾部必须带 Listing + Clean Footage + Anatomical Integrity 三段声明。
 > 完整合规细则见 `references/tiktok-us-compliance-2026-12.md`；尺寸比例专项见 `references/tiktok-us-size-fidelity-2026-12.md`。
 
 ---
@@ -55,7 +55,7 @@
 ## 三、英文装配模板（TikTok Shop 美区直用 · 2026-12 尺寸真实性版）
 
 > **这份模板已内置五大防火墙 + Listing Spec Lock，可直接套用。**
-> 五处不可删：头部 Compliance Lock、`[Community & Ad Integrity Lock]`、`[Listing Spec Lock — Size & Proportion Fidelity]`、L2 的 Adult Presenter Lock、尾部三段声明。
+> 五处不可删：头部 Compliance Lock、`[Community & Ad Integrity Lock]`、`[Listing Spec Lock — Size, Form Factor & Proportion Fidelity]`、L2 的 Adult Presenter Lock、尾部三段声明。
 > **先做 Listing 规格核对**：见下方「四、Listing Spec Intake」；Listing 尺寸未知时不得编造数字，也不得使用人物/家具比例锚点。
 
 ```text
@@ -68,12 +68,14 @@ True-to-listing sizing only: all scale and proportion must be derived from the l
 All content complies with TikTok Community Guidelines and TikTok Advertising Policies. No deceptive, misleading or false claims; no fake before-and-after results; no guaranteed or permanent outcomes; no unrealistic performance; no fabricated reviews, endorsements or scarcity; no harmful, violent, hateful, sexually explicit or exploitative content; no misuse of minors; no unauthorized trademarks, celebrity likeness or private information.
 All claims are limited to firsthand sensory experience grounded in the product's actual functions and the linked listing. No AI-filtered or composited fake results. Content is disclosed as AI-generated where applicable.
 
-[Listing Spec Lock — Size & Proportion Fidelity]
-Linked listing: {exact listing title} | SKU variant: {exact SKU/color/size/model} | Listed dimensions: {exact dimensions from listing — metadata only, never render as on-screen text or speak aloud} | Listed pack count: {exact count} | Listed material: {material} | Listed color: {color} | Listed accessories: {exact included accessories}.
+[Listing Spec Lock — Size, Form Factor & Proportion Fidelity]
+Linked listing: {exact listing title} | SKU variant: {exact SKU/color/size/model} | Product form factor: {2D flat sheet | flat balloon | 3D dimensional | 3D assembled | kit — classify from listing title and main image; never upgrade a flat/2D listing to a full standing 3D item} | Presenter height: {adult height in cm — for scale math only, never spoken or rendered} | Listed dimensions: {exact dimensions from listing — metadata only, never render as on-screen text or speak aloud} | Listed pack count: {exact count} | Listed material: {material} | Listed color: {color} | Listed accessories: {exact included accessories}.
 Proportion Truth: the product's rendered size, height, width, thickness and capacity must exactly match the linked listing's stated dimensions. Derived scale anchor: {only if listing dimensions are known — spec-derived truthful anchor, e.g. top reaches around the presenter's chest; product and presenter share the same depth plane}. If listing dimensions are unknown, write "neutral framing with no size reference object" and do not invent numbers.
 Perspective Lock: eye-level camera at a natural standing distance; no low-angle hero shot, no wide-angle distortion, no fisheye, no forced perspective, no foreground enlargement; product and any reference object share the same depth plane; no zoom that changes apparent product size.
 Quantity & Variant Lock: exactly {listed count} unit(s) of {listed variant}; no extra units, no unlisted colors, no unlisted accessories, no different size sample.
 2D Flatness Lock (if product is flat/2D): the product stays flat, thin and planar; no fake 3D relief, no embossed texture, no raised layers, no popped-out thickness, no rotation that invents depth.
+Scale Guard: never present the product larger than the listed dimensions; do not show a flat/2D listing as a full standing 3D assembled item; product height must not exceed the listed height; camera distance and perspective must not make it appear taller, wider or thicker.
+Form Factor Lock: {if 2D flat sheet: one flat single-layer sheet only, stays flat and planar in every frame; if flat balloon: one flat single-layer foil balloon with thin inflated film, never a full standing assembled tree and never a 3D volumetric tree; if 3D: maintain the exact listed 3D geometry; never convert between 2D and 3D forms}
 
 [L1 Frame Base] Vertical 9:16, ~10s. Shot handheld on an Apple iPhone 17 Pro Max main wide camera, native bt709 color profile, deep focus with natural phone auto-exposure (bright window light clips slightly, indoor shadows carry faint sensor grain), subtle single-arm drift and slight motion softness on wrist movement. Realistic skin pores with faint natural forehead sheen from body heat, real sheen-free matte texture. Natural perspective at a normal standing distance, no lens distortion.
 
@@ -157,12 +159,14 @@ True-to-listing sizing only: all scale and proportion must be derived from the l
 [Community & Ad Integrity Lock — December 2026]
 All content complies with TikTok Community Guidelines and TikTok Advertising Policies. No deceptive, misleading or false claims; no fake before-and-after results; no guaranteed or permanent outcomes; no unrealistic performance; no fabricated reviews, endorsements or scarcity; no harmful, violent, hateful, sexually explicit or exploitative content; no misuse of minors; no unauthorized trademarks, celebrity likeness or private information.
 All claims are limited to firsthand sensory experience grounded in the product's actual functions and the linked listing. No AI-filtered or composited fake results. Content is disclosed as AI-generated where applicable.
-[Listing Spec Lock — Size & Proportion Fidelity]
-Linked listing: {exact listing title} | SKU variant: {exact SKU} | Listed dimensions: {exact dimensions from listing — metadata only, never render as on-screen text or speak aloud} | Listed pack count: {exact count} | Listed material: {material} | Listed color: {color} | Listed accessories: {exact included accessories}.
+[Listing Spec Lock — Size, Form Factor & Proportion Fidelity]
+Linked listing: {exact listing title} | SKU variant: {exact SKU} | Product form factor: {2D flat sheet | flat balloon | 3D dimensional | 3D assembled | kit — classify from listing title and main image; never upgrade a flat/2D listing to a full standing 3D item} | Presenter height: {adult height in cm — for scale math only} | Listed dimensions: {exact dimensions from listing — metadata only, never render as on-screen text or speak aloud} | Listed pack count: {exact count} | Listed material: {material} | Listed color: {color} | Listed accessories: {exact included accessories}.
 Proportion Truth: rendered size must match the listing dimensions. Derived scale anchor: {only if listing dimensions are known — spec-derived truthful anchor; if unknown write "neutral framing with no size reference object"}.
 Perspective Lock: eye-level camera at a natural standing distance; no low-angle hero shot, no wide-angle distortion, no fisheye, no forced perspective, no foreground enlargement; product and reference share the same depth plane.
 Quantity & Variant Lock: exactly {listed count} unit(s) of {listed variant}; no extra units, no unlisted colors, no unlisted accessories, no different size sample.
 2D Flatness Lock (if product is flat/2D): the product stays flat, thin and planar; no fake 3D relief, no embossed texture, no raised layers, no popped-out thickness, no rotation that invents depth.
+Scale Guard: never present the product larger than the listed dimensions; do not show a flat/2D listing as a full standing 3D assembled item; product height must not exceed the listed height; camera distance and perspective must not make it appear taller, wider or thicker.
+Form Factor Lock: {if 2D flat sheet: one flat single-layer sheet only, stays flat and planar in every frame; if flat balloon: one flat single-layer foil balloon with thin inflated film, never a full standing assembled tree and never a 3D volumetric tree; if 3D: maintain the exact listed 3D geometry; never convert between 2D and 3D forms}
 
 [L1 Frame Base] Vertical 9:16, ~10s. iPhone 17 Pro Max native bt709, deep focus, natural indoor daylight, faint sensor grain, subtle handheld drift.
 
@@ -242,13 +246,15 @@ G6. 正向段无 floating / hovering / mid-air / translucent overlay 等悬空�
 30. **（美区）Anatomical Integrity 声明左右各一只手**
 31. **（美区）限制清单含 oversized / extra-large / 品牌商标 / 假价签**
 
-### H 组 · 美区尺寸真实性（2026-12-20 最新，全类目必过）
-S1. 有 `[Listing Spec Lock — Size & Proportion Fidelity]` 块，且列出标题/SKU/尺寸/数量/材质/颜色/附件
+### H 组 · 美区形态因子 + 尺寸真实性（2026-12-22 最新，全类目必过）
+S1. 有 `[Listing Spec Lock — Size, Form Factor & Proportion Fidelity]` 块，且列出标题/SKU/尺寸/数量/材质/颜色/附件
 S2. 比例锚点由 Listing 实际尺寸换算（`Derived scale anchor`），不是随手写肩线/膝盖/桌面；Listing 未知时写 `neutral framing with no size reference object`
 S3. 有 `Perspective Lock:`：平视自然距离、无低角度仰拍/广角畸变/鱼眼/强迫透视/前景放大
 S4. 有 `Quantity & Variant Lock:`：精确等于 Listing 数量与 SKU 变体，无未列明配件/颜色/不同尺寸样品
 S5. 平面/2D 商品有 `2D Flatness Lock`：保持扁平，无假 3D 浮雕/压纹/分层/旋转出厚度
 S6. 画后比例复测：首帧产品/成人像素高度比与 Listing 比例误差 ≤ ±10%
+S7. 有 `Product form factor:`（2D flat sheet / flat balloon / 3D dimensional / 3D assembled / kit）；Listing 写 flat/2D/felt/kit 的，不得升级为 full standing / standing assembled / freestanding / 3D volumetric
+S8. 有 `Scale Guard:` 与 `Presenter height:`；`Derived scale anchor` 中的比例必须等于 Listing 高度 ÷ Presenter height（误差 ≤ ±15%），不得照抄示例比例
 
 > 机械项交 `bin/validate_ecommerce_prompt.py --market us` 跑一遍，零错误再交付。
 

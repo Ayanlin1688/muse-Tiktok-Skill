@@ -221,7 +221,7 @@ Exactly the listed pack count of the single linked SKU exists in the room — fo
 > **官方依据**：TikTok Shop 学习中心《AIGC 商品图片要求（美国）》明确禁止用构图、透视、标签或参照物让商品看起来明显大于/高于/厚于/小于标注尺寸；禁止将 2D 商品做成虚假 3D；要求 SKU/数量/材质/颜色/配件准确。完整换算表与自检见 `references/tiktok-us-size-fidelity-2026-12.md`。
 
 #### 11A. Listing 规格读取（Listing Spec Intake）
-美区生成前必须从挂车 Listing 读取并写入 `[Listing Spec Lock — Size & Proportion Fidelity]`：
+美区生成前必须从挂车 Listing 读取并写入 `[Listing Spec Lock — Size, Form Factor & Proportion Fidelity]`：
 `listing_title` / `sku_variant` / `listed_dimensions` / `listed_pack_count` / `listed_material` / `listed_color` / `listed_accessories`。
 缺失时不得编造数字，也不得使用人物/家具/门窗比例锚点；标注 `⚠ 待核对 Listing 尺寸`，改用中性无参照构图。
 
@@ -239,3 +239,9 @@ Exactly the listed pack count of the single linked SKU exists in the room — fo
 
 #### 11F. 画后像素比例复测（Pixel Ratio QA）
 首帧/关键帧：`产品像素高度 / 同深度平面成人像素高度` 与 `Listing 产品高度 / 成人估算身高` 误差 **≤ ±10%**；同时核对长宽比、厚度/容量、SKU 颜色、套装件数、2D 是否被做成 3D、透视是否夸大。超差 → 重生成或调整机位。
+
+#### 11G. 形态因子锁（Product Form Factor Lock）★2026-12-22
+必须从 Listing 标题与主图提取 `Product form factor`：`2D flat sheet / flat balloon / 3D dimensional / 3D assembled / kit`。Listing 写 `flat / 2D / sticker / poster / wall art / print / decal / felt` 或主图是平面的，强制归为 `2D flat sheet` 或 `flat balloon`，**绝不能生成 `full standing`、`standing assembled`、`freestanding`、`3D standing`、`3D volumetric tree`**。`flat balloon` 必须写 `one single flat foil balloon layer; inflated thin flat film`；`DIY felt kit` 必须写 `flat wall-hanging felt sheet; keep the tree flat against the wall`。
+
+#### 11H. 防超大构型锁（Anti-Oversize Guard）★2026-12-22
+必须写 `Scale Guard: never present the product larger than listed dimensions; do not show a flat/2D listing as a full standing 3D assembled item; product height must not exceed listed height`。`Derived scale anchor` 的比值必须等于 `Listing 高度 ÷ Presenter height`（误差 ≤ ±15%）；画后复测增加形态因子核对：2D 商品出现站立/落地/立体体积感直接 FAIL，不管数字是否对。

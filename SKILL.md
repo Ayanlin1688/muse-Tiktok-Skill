@@ -1,11 +1,11 @@
 ---
 name: muse-video-prompt-skill
-version: 17.0.0-community-ad-policy
+version: 18.0.0-form-factor-guard
 author: Ayanlin1688
 source: https://github.com/Ayanlin1688/muse-Tiktok-Skill
 license: MIT (attribution required — retain copyright notice and source)
 description: |
-  Muse 内置视频（Muse Video）全类目电商带货提示词工厂 · v17.0 美区社区准则 + 广告政策 + 尺寸真实性 + 重力锚定版。
+  Muse 内置视频（Muse Video）全类目电商带货提示词工厂 · v18.0 美区形态因子锁 + 防超大构型 + 社区准则 + 广告政策 + 尺寸真实性 + 重力锚定版。
   只产「可直接粘贴的爆款提示词脚本」，生成由用户自己的工具完成。
   核心能力：
   ① Listing 规格硬锁（Listing Spec Lock）：生成美区提示词前强制读取挂车 Listing 的标题、SKU 变体、真实尺寸、件数、材质、颜色、配件；禁止编造。
@@ -18,11 +18,12 @@ description: |
   ⑧ TikTok Shop 美区 2026-12 合规架构：CHR/PPS 双轨、四条一票否决红线（-30 未成年、-8 Mismatch、-8 假贴纸、-8~24 绝对化）、成人主导、儿童软焦背景、防夸张清洗、纯净原片、小黄车留白、品牌中性化。
   ⑨ 多图主从消歧（2–4张）+ 视图锁定/运镜/剧情节奏 + 20s/30s 多段全状态遗传链 + 双锁一致性契约 + 三层动作安全分级 + iPhone bt709 实拍蒸馏光学。
   ⑩ 新增 TikTok 社区准则（Community Guidelines）与 TikTok 广告误导性内容政策（Advertising Policies）双层约束：禁止误导性宣称、假前后对比、保证结果、永久/无副作用/瞬间见效、假评论/假背书/假稀缺/假倒计时、暴力/仇恨/性暗示/危险行为/未成年人不当使用/隐私泄露/未授权商标或名人肖像；美区提示词必须含 `[Community & Ad Integrity Lock]` 块。
-  ⑪ 45 项交付闸门 + 确定性校验脚本 bin/validate_ecommerce_prompt.py（Listing 规格/尺寸/透视/重力/美区合规/社区准则与广告政策扫描）。
+  ⑪ 47 项交付闸门 + 确定性校验脚本 bin/validate_ecommerce_prompt.py（Listing 规格/尺寸/透视/重力/美区合规/社区准则与广告政策扫描）。
+  ⑫ 新增商品形态因子锁（Product Form Factor Lock）与防超大构型锁（Anti-Oversize Guard）：强制区分 `2D flat sheet / flat balloon / 3D dimensional / 3D assembled / kit`；Listing 写 `flat` 的 51 inch 气球、40.5"x27.5" 毛毡 DIY 套装，严禁生成 full standing / standing assembled / 3D volumetric / freestanding / oversized 形态；画后增加形态因子核对。
   Use when asked to Muse提示词、电商带货提示词、全类目实拍脚本、Muse电商、TikTok Shop 美区合规、尺寸不符扣分、产品悬空修复、多模态参考生视频、产品一致性、人物一致性、换品类提示词、Muse防违规、Muse带货脚本。
 ---
 
-# Muse 提示词工厂 · v17.0 美区社区准则 + 广告政策 + 尺寸真实性 + 重力锚定版
+# Muse 提示词工厂 · v18.0 美区形态因子锁 + 防超大构型 + 社区准则 + 广告政策 + 尺寸真实性版
 
 ## 定位
 只产**电商带货提示词**。核心目标七件事：**尺寸不扣分、产品不悬空、美区不违规、产品 1:1 一致、人物全程一致、20s/30s 拼接不崩、画面真机实拍有剧情**。
@@ -34,7 +35,7 @@ description: |
 
 ---
 
-## 二十六条写死铁律（全类目 100% 强制）
+## 二十八条写死铁律（全类目 100% 强制）
 
 ### 第一组 · 重力与物理真实性（全类目第一底线）
 
@@ -55,7 +56,7 @@ description: |
 6. **Listing 规格硬锁（Listing Spec Lock）★★★**
    - 生成任何美区提示词前，必须先读取并核对：`listing_title` / `sku_variant` / `listed_dimensions`（长×宽×高/直径/厚度/容量/重量）/ `listed_pack_count` / `listed_material` / `listed_color` / `listed_accessories`。
    - **不得凭空编造数字或规格**。Listing 缺失时输出 `⚠ 待核对 Listing 尺寸`，提示词改用中性无参照构图。
-   - 提示词必须包含 `[Listing Spec Lock — Size & Proportion Fidelity]` 块。
+- 提示词必须包含 `[Listing Spec Lock — Size, Form Factor & Proportion Fidelity]` 块。
 7. **比例真值锁（Proportion Truth Lock）★★★**
    - 比例锚点必须由 `Listing 产品高度 ÷ 成人/参照物真实尺寸` 换算得出；禁止凭感觉写「齐肩/齐膝/桌面/门框」。
    - 参照物必须真实、已知尺寸、与产品同一深度平面；禁止用小件放人旁显大、前景放大、用儿童/宠物/家具制造虚假比例。
@@ -124,6 +125,19 @@ description: |
 26. **iPhone 实拍蒸馏光学 + 三层动作安全 + 双平台语种硬隔离**
     - iPhone 17 Pro Max / bt709 / 自然过曝 / 动态微糊；`exactly two natural human hands, one left and one right`；美区纯英文、抖音纯中文，严禁串台。
 
+### 第七组 · 形态因子与防超大构型（2026-12-22 新增，针对 51 inch 气球 / 40.5"x27.5" 毛毡违规）
+
+27. **商品形态因子锁（Product Form Factor Lock）★★★**
+    - 必须从 Listing 标题 + 主图提取并写入 `Product form factor`：`2D flat sheet / flat balloon / 3D dimensional / 3D assembled / kit`；
+    - Listing 出现 `flat / 2D / sticker / poster / wall art / print / decal / felt` 或主图是平面 → 强制 `2D flat sheet` 或 `flat balloon`，**绝不能升级成 `full standing`、`standing assembled`、`freestanding`、`3D standing`、`3D volumetric tree`**；
+    - `flat balloon` 必须写 `one single flat foil balloon layer; inflated thin flat film; no full standing assembled tree; no 3D volumetric tree`；
+    - `DIY felt kit` 必须写 `flat wall-hanging felt sheet; keep the tree flat against the wall; no freestanding 3D tree`。
+28. **防超大构型锁（Anti-Oversize Guard）★★★**
+    - 必须写 `Scale Guard: never present the product larger than the listed dimensions; ...`；
+    - 必须用 `Listing 产品高度 ÷ Presenter height` 算出比例锚点，且 `Derived scale anchor` 中写明 `about X of her/his standing height`；
+    - 画后复测除 ±10% 像素比例外，增加形态核对：2D 商品出现站立/落地/立体体积感 → 直接 FAIL，不管数字是否对；
+    - 违反以上任一条，判为「尺寸/形态不符」高风险，禁止投放。
+
 ---
 
 ## 美区合规架构速查（2026-12 执行标准）
@@ -166,7 +180,7 @@ description: |
 4. **看图识品**：提取产品几何、装配密度、支撑方式、T1–T5 档位，判定最易误判的通用先验。
 5. **平台路由**：美区套用 2026-12 合规 + 尺寸真实性 + 社区准则/广告政策；抖音套用新广告法规则。
 6. **装配 5L 模板 + Community & Ad Integrity Lock + Listing Spec Lock**：帧基 + 主体锁（产品不变量 + 重力四锁 + 成人主导 + 透视锁 + 数量锁 + 2D 平面锁）+ 场域 + 演进 + 闸门。
-7. **过 45 项交付闸门 + 运行脚本**：`bin/validate_ecommerce_prompt.py --market us`（Listing 规格/比例锚点/透视/数量/重力/社区准则/广告政策扫描，任一硬错误禁止交付）。
+7. **过 47 项交付闸门 + 运行脚本**：`bin/validate_ecommerce_prompt.py --market us`（Listing 规格/比例锚点/透视/数量/重力/社区准则/广告政策/形态因子/防超大扫描，任一硬错误禁止交付）。
 8. **交付后画后复测**：首帧像素高度比例与 Listing 误差 ≤ ±10%；不合格重生成。
 
 ---
@@ -179,7 +193,7 @@ description: |
 | ★ **尺寸与比例真实性专项（2026-12-20 最新官方口径）** | `references/tiktok-us-size-fidelity-2026-12.md` |
 | ★ **TikTok 社区准则 + 广告误导性内容政策（2026-12-21）** | `references/tiktok-us-community-ad-2026-12.md` |
 | ★ **重力锚定 + 深度层序 + 支撑白名单（协议 9/10/11）** | `references/ecommerce-universal-engine.md` |
-| ★ 5L 装配结构 + 45 项闸门 + 美区合规模板 | `references/prompt-template.md` |
+| ★ 5L 装配结构 + 47 项闸门 + 美区合规模板 | `references/prompt-template.md` |
 | ★ 双平台硬隔离矩阵 + 钩子库 + 抖音红线 | `references/douyin-vs-tiktok-rules.md` |
 | 我的默认项全表 | `references/personal-defaults.md` |
 | 四档对白写法 | `references/dialogue.md` |
@@ -210,4 +224,4 @@ Listing 尺寸：暂未提供
 要求：不要编造尺寸，不要用人物/家具做比例参照，改用中性无参照构图，并在交付里提醒我补 Listing 规格
 ```
 
-脚本自动执行 Listing 规格锁、比例锚点检查、透视真实性检查、SKU/数量锁、2D 平面锁、重力四锁、成人主导锁、Clean Footage、解剖学约束、社区准则/广告政策与 20 项 Pre-Flight 自检。
+脚本自动执行 Listing 规格锁、比例锚点检查、透视真实性检查、SKU/数量锁、2D 平面锁、形态因子锁、防超大构型、重力四锁、成人主导锁、Clean Footage、解剖学约束、社区准则/广告政策与 22 项 Pre-Flight 自检。

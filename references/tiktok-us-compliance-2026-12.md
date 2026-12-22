@@ -1,7 +1,7 @@
-# TikTok Shop 美区带货合规架构 · 2026年12月执行标准（2026-12-21 社区准则+广告政策+尺寸真实性升级）
+# TikTok Shop 美区带货合规架构 · 2026年12月执行标准（2026-12-22 形态因子+防超大构型+社区/广告+尺寸真实性升级）
 
 > **本文件是美区提示词的唯一法定合规基准，优先级高于任何历史写法。**
-> 每次生成美区（TikTok Shop US）提示词，必须完整通过本文件的负向红线 + 正向白名单 + 20 项交付前自检。
+> 每次生成美区（TikTok Shop US）提示词，必须完整通过本文件的负向红线 + 正向白名单 + 22 项交付前自检。
 > 数据来源：2026 年 11–12 月真实处罚案例（5 张官方违规截图）、CHR/PPS 双轨风控规则，以及 2026-12-20 核对的 TikTok Shop 官方 AIGC/误导内容/商品准确性政策。
 > **尺寸与比例专项见 `tiktok-us-size-fidelity-2026-12.md`（2026-12-20 最新官方口径）。**
 > **TikTok 社区准则与广告误导性内容政策见 `tiktok-us-community-ad-2026-12.md`（2026-12-21 核对）。**
@@ -63,7 +63,7 @@
 
 **本 Skill 的硬性修正：**
 - 旧版「describe scale through human or household anchors」写法**作废**，不再允许随意用肩线/膝盖/桌面/门框作锚点。
-- 所有比例锚点必须由 **Listing 实际尺寸 ÷ 成人/参照物真实尺寸** 换算得出，并写入 `[Listing Spec Lock — Size & Proportion Fidelity]` 块。
+- 所有比例锚点必须由 **Listing 实际尺寸 ÷ 成人/参照物真实尺寸** 换算得出，并写入 `[Listing Spec Lock — Size, Form Factor & Proportion Fidelity]` 块。
 - Listing 尺寸未知时：**禁止编造数字、禁止使用人物/家具/门窗做比例参照**；改用中性无参照构图，并标注 `⚠ 待核对 Listing 尺寸`。
 - 详细换算表、透视锁、数量锁、2D 平面锁与画后复测方法见 `tiktok-us-size-fidelity-2026-12.md`。
 
@@ -229,7 +229,7 @@ All claims are limited to firsthand sensory experience grounded in the product's
 
 ---
 
-## 六、20 项交付前自检（任何一项 FAIL 禁止交付）
+## 六、22 项交付前自检（任何一项 FAIL 禁止交付）
 
 | # | 检查项 | FAIL 条件 |
 |---|---|---|
@@ -253,6 +253,8 @@ All claims are limited to firsthand sensory experience grounded in the product's
 | **18** | **画后比例复测** | 首帧产品/成人像素高度比与 Listing 比例误差 > ±10% |
 | **19** | **社区准则合规** | 出现暴力/仇恨/性暗示/危险行为/未成年人不当使用/隐私泄露/假冒背书；未写 `[Community & Ad Integrity Lock]` |
 | **20** | **广告误导性内容合规** | 出现 before/after 造假、guaranteed/permanent/no side effects/instant results/works for everyone、假评论假背书假稀缺/假倒计时、夸大功效、AI 伪造效果 |
+| **21** | **商品形态因子** | Listing 写 flat/2D/flat balloon/felt/kit，却被生成为 full standing / standing assembled / freestanding / 3D volumetric；或缺 `Product form factor` |
+| **22** | **防超大构型与比例换算** | 缺 `Scale Guard` / `Presenter height`；`Derived scale anchor` 比例与 `Listing 高度 ÷ Presenter height` 误差 > ±15%；仍出现 oversized/放大透视 |
 
 ---
 
@@ -267,12 +269,14 @@ True-to-listing sizing only: all scale and proportion must be derived from the l
 [Community & Ad Integrity Lock — December 2026]
 All content complies with TikTok Community Guidelines and TikTok Advertising Policies. No deceptive, misleading or false claims; no fake before-and-after results; no guaranteed or permanent outcomes; no unrealistic performance; no fabricated reviews, endorsements or scarcity; no harmful, violent, hateful, sexually explicit or exploitative content; no misuse of minors; no unauthorized trademarks, celebrity likeness or private information.
 All claims are limited to firsthand sensory experience grounded in the product's actual functions and the linked listing. No AI-filtered or composited fake results. Content is disclosed as AI-generated where applicable.
-[Listing Spec Lock — Size & Proportion Fidelity]
-Linked listing: {exact listing title} | SKU variant: {exact SKU} | Listed dimensions: {exact dimensions from listing — metadata only, never render as on-screen text or speak aloud} | Listed pack count: {exact count} | Listed material: {material} | Listed color: {color} | Listed accessories: {exact included accessories}.
+[Listing Spec Lock — Size, Form Factor & Proportion Fidelity]
+Linked listing: {exact listing title} | SKU variant: {exact SKU} | Product form factor: {2D flat sheet | flat balloon | 3D dimensional | 3D assembled | kit} | Presenter height: {adult height in cm — for scale math only} | Listed dimensions: {exact dimensions from listing — metadata only, never render as on-screen text or speak aloud} | Listed pack count: {exact count} | Listed material: {material} | Listed color: {color} | Listed accessories: {exact included accessories}.
 Proportion Truth: the product's rendered size, height, width, thickness and capacity must exactly match the linked listing's stated dimensions. Derived scale anchor: {only if listing dimensions are known — spec-derived truthful anchor; if unknown write "neutral framing with no size reference object"}. Product and reference object share the same depth plane.
 Perspective Lock: eye-level camera at a natural standing distance; no low-angle hero shot, no wide-angle distortion, no fisheye, no forced perspective, no foreground enlargement; product and any reference object share the same depth plane; no zoom that changes apparent product size.
 Quantity & Variant Lock: exactly {listed count} unit(s) of {listed variant}; no extra units, no unlisted colors, no unlisted accessories, no different size sample.
 2D Flatness Lock (if product is flat/2D): the product stays flat, thin and planar; no fake 3D relief, no embossed texture, no raised layers, no popped-out thickness, no rotation that invents depth.
+Scale Guard: never present the product larger than the listed dimensions; do not show a flat/2D listing as a full standing 3D assembled item; product height must not exceed the listed height; camera distance and perspective must not make it appear taller, wider or thicker.
+Form Factor Lock: {if 2D flat sheet: one flat single-layer sheet only, stays flat and planar in every frame; if flat balloon: one flat single-layer foil balloon with thin inflated film, never a full standing assembled tree and never a 3D volumetric tree; if 3D: maintain the exact listed 3D geometry; never convert between 2D and 3D forms}
 ```
 
 ### 尾部（L5 闸门末尾）
@@ -296,5 +300,5 @@ Restrictions: solo minor presenting, child voiceover, child endorsing the produc
 | 人设年龄 | 模糊 | **锁定 25–42 岁成年人** |
 | 解剖学 | 提第三只手 | **升级为左右各一、五指的确定性约束** |
 | 正向白名单 | 无 | **新增** 母婴/节日类合法结构、主观口播句式库 |
-| 自检项 | 26 项通用 | **12 项美区专有 Pre-Flight + 6 项尺寸真实性硬检 + 2 项社区准则/广告政策 = 20 项** |
+| 自检项 | 26 项通用 | **12 项美区专有 Pre-Flight + 6 项尺寸真实性硬检 + 2 项社区准则/广告政策 + 2 项形态因子/防超大构型 = 22 项** |
 | **尺寸真实性（2026-12-20）** | 只禁数字尺寸与 oversized，仍用随意的人体/家居锚点 | **新增 Listing Spec Lock + 真值比例换算 + 透视锁 + SKU/数量锁 + 2D 平面锁 + 画后复测；旧「human/household anchors」写法作废** |

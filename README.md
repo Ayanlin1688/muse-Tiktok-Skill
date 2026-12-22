@@ -197,9 +197,9 @@ muse-video-prompt-skill/
 │
 ├── references/                           # 按需加载的领域知识
 │   ├── ecommerce-universal-engine.md     # ★ 一致性协议 + 重力锚定 + 尺寸真实性协议
-│   ├── prompt-template.md                # ★ 5L 装配结构 + 45 项闸门 + Listing Spec Lock
+│   ├── prompt-template.md                # ★ 5L 装配结构 + 47 项闸门 + Listing Spec Lock
 │   ├── douyin-vs-tiktok-rules.md         # ★ 双平台隔离矩阵 + 钩子库 + 合规红线
-│   ├── tiktok-us-compliance-2026-12.md   # ★ 美区 2026-12 合规架构（20 项自检）
+│   ├── tiktok-us-compliance-2026-12.md   # ★ 美区 2026-12 合规架构（22 项自检）
 │   ├── tiktok-us-size-fidelity-2026-12.md # ★ 美区尺寸与比例真实性专项（2026-12-20）
 │   ├── tiktok-us-community-ad-2026-12.md # ★ TikTok 社区准则 + 广告误导性内容政策（2026-12-21）
 │   ├── personal-defaults.md              # 默认项全表
@@ -268,7 +268,7 @@ A：实测必崩。10 秒内连续拆装会导致瓶盖丢失、瓶身变形、�
 A：不建议。一是模型对英文的物理与光学描述理解更准；二是语种混用容易带出中式叙事节奏，成片不像美区本地内容。
 
 **Q：能保证产品和人物 100% 一致吗？**
-A：不能，这是模型能力边界。本 Skill 做的是把能控的部分控到极致——物理不变量、部件白名单、穿戴物点名、动作分级、45 项闸门。要真正锁脸，换强参考通道。
+A：不能，这是模型能力边界。本 Skill 做的是把能控的部分控到极致——物理不变量、部件白名单、穿戴物点名、动作分级、47 项闸门。要真正锁脸，换强参考通道。
 
 **Q：我换品类还要改 Skill 吗？**
 A：不用。按 T1–T5 判定档位，套对应交互语法即可。
@@ -277,7 +277,7 @@ A：不用。按 T1–T5 判定档位，套对应交互语法即可。
 
 ## 版本
 
-当前版本 **v17.0.0-community-ad-policy**，完整演进见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本 **v18.0.0-form-factor-guard**，完整演进见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 

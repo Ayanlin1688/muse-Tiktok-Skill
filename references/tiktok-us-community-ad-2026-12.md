@@ -108,7 +108,7 @@ All claims are limited to firsthand sensory experience grounded in the product's
 
 ---
 
-## 四、新增自检 2 项（与原有 18 项合计 20 项）
+## 四、新增自检 2 项（与原有 18 项合计 20 项；再加形态因子/防超大构型 2 项，现共 22 项）
 
 | # | 检查项 | FAIL 条件 |
 |---|---|---|

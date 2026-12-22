@@ -4,6 +4,36 @@
 
 ---
 
+## v18.0.0-form-factor-guard · 2026-12-22
+
+**商品形态因子锁 + 防超大构型 + 比例换算一致性校验**
+
+**真实违规证据复盘（2026-12-19 ~ 2026-12-21，4 张 TikTok 违规截图）**
+- 2026-12-19 12:29:57：Listing 为 `40.5" x 27.5" DIY felt Christmas tree kit`，视频被判定为 `oversized wall-mounted felt Christmas tree`。
+- 2026-12-20 08:40:56：Listing 为 `51 inch flat Christmas tree balloon kit`，视频被判定为 `Oversized full standing assembled inflatable Christmas tree balloon`。
+- 2026-12-21 09:02:49：Listing 为 `51 inch Christmas tree balloon kit`，视频被判定为 `Oversized inflatable Christmas tree balloon`。
+- 2026-12-21 10:05:18：Listing 为 `51 inch Christmas Tree Balloon Kit`，视频被判定为 `Oversized assembled inflatable Christmas balloon tree`。
+- 处罚均为 **-8 points**，视频 visibility reduction、removal of all video products、commission withdrawal suspended（约 60 天）。
+
+**根因**
+1. v17 只锁了比例锚点，没有锁商品形态：`flat ... kit` 被模型升级成 `full standing assembled 3D inflatable tree`。
+2. 视频模型先验把“圣诞树”画成大型落地立体树，且参考词 `full standing / assembled / oversized` 会直接放大产品。
+3. `Derived scale anchor` 仍可能被 LLM 照抄示例，而不是按实际 Listing 尺寸重新计算。
+4. `Listed dimensions` 写 unknown 时只警告不拦截，仍有把未经核对的提示词拿去投放的风险。
+
+**v18 修复**
+- 新增 **协议 11G 形态因子锁**：`Product form factor` 必填：`2D flat sheet / flat balloon / 3D dimensional / 3D assembled / kit`；Listing 含 `flat/2D/sticker/poster/wall art/print/decal/felt` 必须归为 2D；flat listing 禁止 `full standing / standing assembled / freestanding / 3D standing / 3D volumetric tree`。
+- 新增 **协议 11H 防超大构型锁**：必须写 `Scale Guard`；`Derived scale anchor` 必须与 `Listing 高度 ÷ Presenter height` 一致（误差 >15% 拦截）；Listing 尺寸缺失改为硬错误（禁止投放）。
+- `Listing Spec Lock` 增加 `Product form factor`、`Presenter height`、`Scale Guard` 字段；美区、母婴模板与合规模板同步更新。
+- `SKILL.md` 升级 **v18.0.0-form-factor-guard**，28 条铁律 / 七组；新增第 27/28 条。
+- `bin/validate_ecommerce_prompt.py` 升级 v18：
+  - 新增 `[形态因子缺失]`、`[Presenter height 缺失]`、`[Scale Guard 缺失]`、`[Listing 尺寸未提供 / 禁止投放]`、`[形态分类错误]`、`[2D/3D 形态不符]`、`[比例换算不一致]`、`[Listing 尺寸无法解析]` 检查；
+  - 解析 `Listed dimensions`（51 inch / 40.5" x 27.5" / 39 x 27.5 inches / cm 等）与 `Derived scale anchor` 的比例，按 `Listing 高度 ÷ Presenter height` 复算，误差 >15% 拦截；
+  - 对 flat/2D Listing 自动扫描正向段的 `full standing / standing assembled / assembled inflatable / freestanding / standing tree / 3D standing / three-dimensional tree` 等 3D 化表述。
+- 自检项 20 → 22；交付闸门 45 → 47。
+
+---
+
 ## v17.0.0-community-ad-policy · 2026-12-21
 
 **TikTok 美区社区准则 + 广告误导性内容政策内置版**

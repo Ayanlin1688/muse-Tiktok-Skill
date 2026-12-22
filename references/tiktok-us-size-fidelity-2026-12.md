@@ -153,24 +153,53 @@ v14/v15 的写法存在三个真实漏洞：
 
 ---
 
+### 协议 LS-PT 8 · 商品形态因子锁与防超大构型（Product Form Factor & Anti-Oversize Guard）★2026-12-22 新增
+
+**真实违规复盘（2026-12-19 ~ 2026-12-21）：**
+- Listing 为 **51 inch flat Christmas tree balloon kit**，视频却被生成为 **Oversized full standing assembled inflatable Christmas tree balloon**；
+- Listing 为 **40.5" x 27.5" DIY felt Christmas tree kit**，视频却被生成为 **oversized wall-mounted felt Christmas tree**；
+- 平台理由均为：*the size shown in the video is not offered in the listing / product details must match the linked listing*。
+
+**根因：**
+1. 只锁了「比例数字」，没有锁「商品形态」：把 listing 的 `flat ... kit` 升级成「full standing assembled 3D 充气树」；
+2. 视频模型的先验是「圣诞树 = 大型落地树」，会按品类常见形态把产品放大、立起来；
+3. 参考词里出现 `full standing / assembled / oversized` 等，模型会直接放大。
+
+**硬约束：**
+- 必须从 Listing 标题与主图提取 `Product form factor`，写进 `[Listing Spec Lock — Size, Form Factor & Proportion Fidelity]`：
+  - `2D flat sheet`：毛毡墙贴、贴纸、海报、印刷画、横幅、平面装饰；
+  - `flat balloon`：平片状铝膜/乳胶气球（列出 `flat` 时必须归到本类）；
+  - `3D dimensional`：立体摆件、立体灯、瓶罐、器具；
+  - `3D assembled`：需要组装/多层的立体商品；
+  - `kit`：套装/DIY 包（必须写清是平面套装还是立体组装件）。
+- 若 Listing 标题出现 `flat / 2D / sticker / poster / wall art / print / decal / felt` 或主图是平面：**强制归入 `2D flat sheet` / `flat balloon`**，绝对禁止写成 `full standing`、`standing assembled`、`freestanding`、`3D standing`、`three-dimensional tree`。
+- 若 Listing 是 `flat balloon`：必须写 `one single flat foil balloon layer; inflated thin flat film; no full standing assembled tree; no 3D volumetric tree; no oversized display`。
+- 若 Listing 是 `DIY felt kit`：必须写 `flat wall-hanging felt sheet; keep the tree flat against the wall; no freestanding 3D tree; no oversized display`。
+- `Scale Guard` 必须写入：never present the product larger than listed dimensions; do not show a flat/2D listing as a full standing 3D assembled item; product height must not exceed listed height.
+- 画后复测增加：**形态因子核对**——2D 商品若成片出现站立/落地/立体体积感，直接判 FAIL，不管尺寸数字是否对。
+
+---
+
 ## 四、美区提示词必须新增的强制块
 
 放在提示词最前面（Compliance Lock 之后、L1 之前）：
 
 ```text
-[Listing Spec Lock — Size & Proportion Fidelity]
-Linked listing: {exact listing title} | SKU variant: {exact SKU} | Listed dimensions: {exact dimensions from listing} | Listed pack count: {exact count} | Listed material: {material} | Listed color: {color} | Listed accessories: {exact included accessories}.
+[Listing Spec Lock — Size, Form Factor & Proportion Fidelity]
+Linked listing: {exact listing title} | SKU variant: {exact SKU} | Product form factor: {2D flat sheet | flat balloon | 3D dimensional | 3D assembled | kit} | Presenter height: {adult height in cm — for scale math only} | Listed dimensions: {exact dimensions from listing} | Listed pack count: {exact count} | Listed material: {material} | Listed color: {color} | Listed accessories: {exact included accessories}.
 Proportion Truth: the product's rendered size, height, width, thickness and capacity must exactly match the linked listing's stated dimensions. Derived scale anchor: {only if listing dimensions are known — e.g., top reaches around the presenter's chest; product and presenter stand on the same depth plane}. If dimensions are unknown, write "neutral framing with no size reference object" and do not invent numbers.
 Perspective Lock: eye-level camera at a natural standing distance; no low-angle hero shot, no wide-angle distortion, no fisheye, no forced perspective, no foreground enlargement; the product and any reference object share the same depth plane; no zoom that changes apparent product size.
 Quantity & Variant Lock: exactly {listed count} unit(s) of {listed variant}; no extra units, no unlisted colors, no unlisted accessories, no different size sample.
 2D Flatness Lock (if product is flat/2D): the product stays flat, thin and planar; no fake 3D relief, no embossed texture, no raised layers, no popped-out thickness, no rotation that invents depth.
+Scale Guard: never present the product larger than the listed dimensions; do not show a flat/2D listing as a full standing 3D assembled item; product height must not exceed the listed height; camera distance and perspective must not make it appear taller, wider or thicker.
+Form Factor Lock: {if 2D flat sheet: one flat single-layer sheet only, stays flat and planar in every frame; if flat balloon: one flat single-layer foil balloon with thin inflated film, never a full standing assembled tree and never a 3D volumetric tree; if 3D: maintain the exact listed 3D geometry; never convert between 2D and 3D forms}
 ```
 
 > **注意**：`Listed dimensions` 可以写 Listing 原始数字作为元数据；必须同时写明 `metadata only — never render these numbers as on-screen text or speak them aloud`。除该 `[Listing Spec Lock]` 块外，提示词正文、台词、画面文字一律不出现尺寸数字。
 
 ---
 
-## 五、交付前新增 6 项硬检（在原有 12 项 + 社区/广告 2 项之上；现共 20 项）
+## 五、交付前新增 8 项硬检（在原有 12 项 + 社区/广告 2 项之上；现共 22 项）
 
 | # | 检查项 | FAIL 条件 |
 |---|---|---|
@@ -180,5 +209,7 @@ Quantity & Variant Lock: exactly {listed count} unit(s) of {listed variant}; no 
 | 16 | SKU/数量/套装 | 画面件数 ≠ Listing 数量；出现未列明颜色/型号/配件；展示不同尺寸样品 |
 | 17 | 2D 平面真实 | 平面商品被做成 3D 浮雕/层叠/厚板/旋转出厚度 |
 | 18 | 画后比例复测 | 首帧产品/成人像素高度比与 Listing 比例误差 > ±10% |
+| 21 | 商品形态因子 | Listing 写 flat/2D/flat balloon/felt/kit，却被生成为 full standing / standing assembled / freestanding / 3D volumetric；或缺 `Product form factor` |
+| 22 | 防超大构型与比例换算 | 缺 `Scale Guard` / `Presenter height`；`Derived scale anchor` 比例与 `Listing 高度 ÷ Presenter height` 误差 > ±15% |
 
-> 13–18 任一项 FAIL → **禁止交付/禁止投放**，回到 Listing 规格或机位重写。
+> 13–18、21–22 任一项 FAIL → **禁止交付/禁止投放**，回到 Listing 规格或机位重写。

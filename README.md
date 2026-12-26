@@ -1,10 +1,10 @@
 # Muse Video Prompt Skill
 
-> 面向 **Muse 内置视频（Muse Video）** 的电商带货提示词工程手册
+> 面向 **Muse Video 1.0 / Muse Video 2.0** 的电商带货提示词工程手册
 > 覆盖 TikTok Shop 美区 + 中国抖音电商双平台 · 全类目通用 · 只产提示词
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-7.0.0-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-19.0.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/Muse-Video-orange">
   <img alt="market" src="https://img.shields.io/badge/TikTok%20US%20%2B%20Douyin-green">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-lightgrey">
@@ -27,6 +27,8 @@
 这个 Skill 就是来解决这三件事的。它把「产品图 + 一句话需求」变成**可直接粘贴使用的视频提示词**，在写提示词的阶段就把这三种翻车堵死。
 
 **它不生成视频，不剪辑，不负责后期。** 生成交给你自己的工具，它只负责把提示词写到能用。
+
+**Muse Video 2.0 新增支持：** 文生视频 / 首帧图生视频 / 多素材参考（图片+视频+音频合计最多 30 个）；输出固定 720P；单条时长 1–60 秒可选。Muse Video 1.0 兼容模式继续保留。
 
 ---
 
@@ -208,6 +210,7 @@ muse-video-prompt-skill/
 │   ├── model-notes.md                    # 能力边界 → 写法要求
 │   ├── stitch-workflow.md                # 多段拆段指南
 │   ├── integration.md                    # 与上下游工具衔接
+│   ├── muse-video-2.md                   # ★ Muse Video 2.0 三模式 + 720P + 1–60s + 参考素材 ≤30
 │   └── cases/                            # 实测病理复盘库
 │       ├── INDEX.md
 │       ├── cases-2026-11-07.md
@@ -277,7 +280,7 @@ A：不用。按 T1–T5 判定档位，套对应交互语法即可。
 
 ## 版本
 
-当前版本 **v18.0.0-form-factor-guard**，完整演进见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本 **v19.0.0-muse-video-2**，完整演进见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 

@@ -1,21 +1,57 @@
-# 5L 提示词装配结构 · 交付闸门（v16.0 · 美区 2026-12 合规 + 尺寸真实性内置）
+# 5L 提示词装配结构 · 交付闸门（v19.0 · Muse Video 2.0 + 美区 2026-12 合规 + 尺寸真实性内置）
 
 > 本文件是提示词装配车间。所有电商视频提示词按 **L1→L5 五层** 自上而下装配，每层只解决一类问题，层与层之间不重叠。
 > 正向段只写「会发生什么」，禁止项全部集中在 L5，避免语义打架。
 >
 > **美区（TikTok Shop US）额外强制**：头部必须带 `[TikTok Shop US Compliance Lock — December 2026 · Size Fidelity Edition]` 与 `[Listing Spec Lock — Size, Form Factor & Proportion Fidelity]` 块，尾部必须带 Listing + Clean Footage + Anatomical Integrity 三段声明。
 > 完整合规细则见 `references/tiktok-us-compliance-2026-12.md`；尺寸比例专项见 `references/tiktok-us-size-fidelity-2026-12.md`。
+> **Muse Video 2.0 额外强制**：头部必须带 `[Muse Video 2.0 Generation Lock]`，写明 Mode / Output resolution: 720P (fixed) / Duration: 1–60s / Reference manifest（图片+视频+音频合计 ≤30）；多素材参考必须带 `[Reference Manifest — MUSE2]`；首帧模式必须写 `First-Frame Lock`。详见 `references/muse-video-2.md`。
 
 ---
 
-## 一、5L 五层结构总览（v16.0）
+## 零、Muse Video 2.0 模型装配（2026-12-26 新增）
+
+### 0.1 模型与输出锁
+
+```text
+[Muse Video 2.0 Generation Lock]
+Model: Muse Video 2.0
+Mode: {Text-to-Video | First-Frame Image-to-Video | Multi-Reference}
+Output resolution: 720P (fixed)
+Duration: {N} seconds (1–60 seconds)
+Aspect ratio: {9:16 | 16:9 | 1:1}
+Reference manifest: Images {i} / Videos {v} / Audio {a} = total {t} / 30
+```
+
+### 0.2 三种模式
+
+| 模式 | 必写内容 | 边界 |
+|---|---|---|
+| **Text-to-Video** | `Reference manifest: Images 0 / Videos 0 / Audio 0 = total 0 / 30`；文字写全产品/人物/场景/动作/镜头/光线 | 无参考素材；产品一致性弱于参考模式 |
+| **First-Frame Image-to-Video** | `@Image1` 固定为 exact first frame；写 `First-Frame Lock` | 后续运动从第一帧自然延续；禁止重设首帧产品/人物/背景 |
+| **Multi-Reference** | `[Reference Manifest — MUSE2]`；逐项声明 `@Image/@Video/@Audio` 角色；总数 ≤30 | `@Image1` 产品身份第一基准；`@Video` 只参考运镜/节奏；`@Audio` 只参考音色/节奏/配乐 |
+
+### 0.3 时长节拍（1–60 秒）
+
+| 时长 | 结构 |
+|---|---|
+| 1–5s | 0–20% 钩子 / 20–75% 单一受控实证 / 75–100% 自然收束 |
+| 6–15s | 0–20% 钩子 / 20–70% 单一受控实证 / 70–100% 生活化收束（10s 模板归此档） |
+| 16–30s | 0–3s 钩子 / 3–20s 2–3 个受控微动作 / 20–30s 生活化收束 |
+| 31–60s | 0–3s 钩子 / 3–15s 场景与产品 / 15–45s 多个受控实证节拍 / 45–60s 收束；每 5–8s 只做一个主要动作 |
+
+> >60s 必须拆成多条（每条 ≤60s）；Muse Video 1.0 仍按旧版约 10 秒拆段。
+
+---
+
+## 一、5L 五层结构总览（v19.0）
 
 | 层 | 名称 | 解决什么 | 缺了会怎样（真实翻车现象） |
 |---|---|---|---|
 | **L1** | 帧基 Frame Base | 画幅、时长、iPhone 原生色彩基底 | 画幅错、色调假、时长被压缩、AI 过度锐化 |
 | **L2** | 主体锁 Subject Lock | **产品 5 大物理不变量 + 3D 装配密度 + 反通用先验 + 跨切镜守恒 + 人物绝对身份证 + 成人主导锁 + Listing 尺寸真实性/透视锁（美区）** | 换品类立刻变异、切镜头变型号、儿童独角戏被 -30 分、尺寸不符被 -8 分 |
 | **L3** | 场域 Set Field | 目标市场真实环境、冷暖光源、4–6 件静止杂物 | 背景被 AI 清空、光位虚假悬浮、像空旷影棚 |
-| **L4** | 演进 Beat Flow | 0–3 秒黄金钩子 + 3–7 秒单一实证 + 7–10 秒生活化收束 + 成人音色口播 | 动作僵硬穿模、第三只手、口播对不上、儿童配音违规 |
+| **L4** | 演进 Beat Flow | 10s 模板：0–3 秒黄金钩子 + 3–7 秒单一实证 + 7–10 秒生活化收束；Muse2 1–60s 按总时长比例分配节拍 + 成人音色口播 | 动作僵硬穿模、第三只手、口播对不上、儿童配音违规、节拍挤在 10 秒 |
 | **L5** | 闸门 Gate | 限制清单 + 负向先验封杀 + **美区三段合规声明（Listing / Clean Footage / Anatomical）** | 平台 Mismatch 扣 8 分、夸大尺寸词扣 8 分、遮挡小黄车限流、广告法极限词封号 |
 
 ---

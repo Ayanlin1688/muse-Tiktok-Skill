@@ -1,11 +1,11 @@
 ---
 name: muse-video-prompt-skill
-version: 18.0.0-form-factor-guard
+version: 19.0.0-muse-video-2
 author: Ayanlin1688
 source: https://github.com/Ayanlin1688/muse-Tiktok-Skill
 license: MIT (attribution required — retain copyright notice and source)
 description: |
-  Muse 内置视频（Muse Video）全类目电商带货提示词工厂 · v18.0 美区形态因子锁 + 防超大构型 + 社区准则 + 广告政策 + 尺寸真实性 + 重力锚定版。
+  Muse 内置视频（Muse Video）全类目电商带货提示词工厂 · v19.0 新增 Muse Video 2.0 支持（文生视频 / 首帧图生视频 / 多素材参考，图片+视频+音频合计最多 30 个，固定 720P，单条 1–60 秒），同时保留 Muse Video 1.0 兼容模式 + 美区大小/形态/社区/广告合规 + 重力锚定版。
   只产「可直接粘贴的爆款提示词脚本」，生成由用户自己的工具完成。
   核心能力：
   ① Listing 规格硬锁（Listing Spec Lock）：生成美区提示词前强制读取挂车 Listing 的标题、SKU 变体、真实尺寸、件数、材质、颜色、配件；禁止编造。
@@ -20,10 +20,11 @@ description: |
   ⑩ 新增 TikTok 社区准则（Community Guidelines）与 TikTok 广告误导性内容政策（Advertising Policies）双层约束：禁止误导性宣称、假前后对比、保证结果、永久/无副作用/瞬间见效、假评论/假背书/假稀缺/假倒计时、暴力/仇恨/性暗示/危险行为/未成年人不当使用/隐私泄露/未授权商标或名人肖像；美区提示词必须含 `[Community & Ad Integrity Lock]` 块。
   ⑪ 47 项交付闸门 + 确定性校验脚本 bin/validate_ecommerce_prompt.py（Listing 规格/尺寸/透视/重力/美区合规/社区准则与广告政策扫描）。
   ⑫ 新增商品形态因子锁（Product Form Factor Lock）与防超大构型锁（Anti-Oversize Guard）：强制区分 `2D flat sheet / flat balloon / 3D dimensional / 3D assembled / kit`；Listing 写 `flat` 的 51 inch 气球、40.5"x27.5" 毛毡 DIY 套装，严禁生成 full standing / standing assembled / 3D volumetric / freestanding / oversized 形态；画后增加形态因子核对。
+  ⑬ 新增 Muse Video 2.0 模型能力：文生视频（Text-to-Video）、首帧图生视频（First-Frame Image-to-Video）、多素材参考（Multi-Reference：图片、视频、音频合计最多 30 个）；固定 720P 输出；单条时长 1–60 秒可选；Muse Video 1.0 兼容模式继续支持。
   Use when asked to Muse提示词、电商带货提示词、全类目实拍脚本、Muse电商、TikTok Shop 美区合规、尺寸不符扣分、产品悬空修复、多模态参考生视频、产品一致性、人物一致性、换品类提示词、Muse防违规、Muse带货脚本。
 ---
 
-# Muse 提示词工厂 · v18.0 美区形态因子锁 + 防超大构型 + 社区准则 + 广告政策 + 尺寸真实性版
+# Muse 提示词工厂 · v19.0 Muse Video 2.0 + 美区形态因子锁 + 防超大构型 + 社区准则 + 广告政策 + 尺寸真实性版
 
 ## 定位
 只产**电商带货提示词**。核心目标七件事：**尺寸不扣分、产品不悬空、美区不违规、产品 1:1 一致、人物全程一致、20s/30s 拼接不崩、画面真机实拍有剧情**。
@@ -35,7 +36,28 @@ description: |
 
 ---
 
-## 二十八条写死铁律（全类目 100% 强制）
+## Muse 系列模型路由（2026-12-26 新增）
+
+| 用户指定 | 使用模型/模式 | 关键参数 |
+|---|---|---|
+| 未指定 / 说 `Muse Video 2.0` / `Muse 2.0` / `Muse 视频 2.0` | **Muse Video 2.0（默认）** | 固定 **720P**；单条 **1–60 秒** 可选；文生视频 / 首帧图生视频 / 多素材参考（图片+视频+音频合计 **≤30 个**） |
+| 明确说 `Muse Video 1.0` / 旧版 Muse | **Muse Video 1.0 兼容模式** | 沿用旧规则：单条约 10 秒、仅图片参考、音频输入不支持（历史口径） |
+
+**Muse Video 2.0 三种模式：**
+
+1. **文生视频（Text-to-Video）**：无参考素材，文字定义产品/人物/场景/动作/镜头/光线；产品一致性风险高于参考图模式。
+2. **首帧图生视频（First-Frame Image-to-Video）**：`@Image1` 固定为第一帧；后续运动从第一帧自然延续，禁止重设首帧的产品/人物/场景。
+3. **多素材参考（Multi-Reference）**：图片、视频、音频可混合参考，合计最多 **30 个**；每个 `@` 素材必须声明参考角色：
+   - `@Image1` 产品身份第一基准；其他图片只补细节；
+   - `@Video` 只参考运镜/动作/节奏/场景气质，不得混入其他商品身份；
+   - `@Audio` 只参考音色/节奏/配乐/环境声，成人音色，不得儿童推销/虚假代言/误导性宣称；
+   - 总数 `i + v + a ≤ 30`。
+
+详细装配模板与校验规则见 `references/muse-video-2.md`。
+
+---
+
+## 三十条写死铁律（全类目 100% 强制）
 
 ### 第一组 · 重力与物理真实性（全类目第一底线）
 
@@ -121,7 +143,7 @@ description: |
 
 25. **视图锁定 + 运镜 + 剧情节奏**
     - V-Hero 45° 侧景 / 平视慢摇 / 平行滑移，严禁轴向透视与低角度夸大；
-    - 0–3s 黄金钩子 + 3–7s 单一物理实证 + 7–10s 生活化收束。
+    - 10s 模板：0–3s 黄金钩子 + 3–7s 单一物理实证 + 7–10s 生活化收束；Muse Video 2.0 的 1–60s 按总时长比例分配节拍（见 `references/muse-video-2.md`）。
 26. **iPhone 实拍蒸馏光学 + 三层动作安全 + 双平台语种硬隔离**
     - iPhone 17 Pro Max / bt709 / 自然过曝 / 动态微糊；`exactly two natural human hands, one left and one right`；美区纯英文、抖音纯中文，严禁串台。
 
@@ -137,6 +159,18 @@ description: |
     - 必须用 `Listing 产品高度 ÷ Presenter height` 算出比例锚点，且 `Derived scale anchor` 中写明 `about X of her/his standing height`；
     - 画后复测除 ±10% 像素比例外，增加形态核对：2D 商品出现站立/落地/立体体积感 → 直接 FAIL，不管数字是否对；
     - 违反以上任一条，判为「尺寸/形态不符」高风险，禁止投放。
+
+### 第八组 · Muse Video 2.0 模型能力锁（2026-12-26 新增）
+
+29. **模型与输出锁（Muse Video 2.0 Generation Lock）★★★**
+    - 默认路由 Muse Video 2.0；若用户说 Muse Video 1.0 则走旧版兼容规则；
+    - Muse2 提示词必须写 `[Muse Video 2.0 Generation Lock]`：`Model: Muse Video 2.0`、`Mode`（Text-to-Video / First-Frame Image-to-Video / Multi-Reference）、`Output resolution: 720P (fixed)`、`Duration: N seconds (1–60)`、画幅、参考素材计数；
+    - 固定 720P 输出；单条 1–60 秒；超过 60 秒必须拆段；禁止在生成锁里请求 1080P/4K/8K。
+30. **参考素材角色锁（Reference Manifest Lock）★★★**
+    - 多素材参考必须写 `[Reference Manifest — MUSE2]`，逐项声明 `@Image/@Video/@Audio` 的参考角色；
+    - 图片 + 视频 + 音频合计最多 30 个，超过 30 必须删减/合并；
+    - 首帧模式必须锁定 `@Image1` 为 exact first frame；文生视频不得声明参考素材；多素材模式不得用参考视频里的其他商品替换目标产品；
+    - 参考素材的合规要求与主提示词相同：无儿童推销、无虚假代言、无未授权名人声音/肖像、无品牌侵权。
 
 ---
 
@@ -162,26 +196,29 @@ description: |
 
 ---
 
-## 唯一交付物：五块标准结构
+## 唯一交付物：六块标准结构
 
-1. **一句话说明**：平台 / 品类档位（T1–T5）/ 画幅 9:16 / 时长 / 语言
-2. **Listing 规格核对表（美区必填）**：listing_title / sku_variant / listed_dimensions / listed_pack_count / listed_material / listed_color / listed_accessories / 换算比例 / 是否待核对
-3. **重力 + 合规 + 一致性锁表**：支撑方式 + 接触证据 + 深度层序 + 尺度基准 + 数量 + 成人主导 + 儿童约束 + 透视方案 + 产品不变量 + 人物身份证 + 运镜方案
-4. **可直接复制的提示词正文**（代码块；美区必须含头部 Compliance Lock、`[Community & Ad Integrity Lock]`、`[Listing Spec Lock]`、尾部三段声明；全部必须含重力四锁）
-5. **风险与合规提示**：AIGC 标签 / 参考图裁剪 / 锁脸边界 / 挂车单一性 / 画后比例复测提醒
+1. **一句话说明**：模型（Muse Video 2.0 / 1.0）/ 模式（文生视频 / 首帧图生视频 / 多素材参考）/ 平台 / 品类档位（T1–T5）/ 画幅 / 时长 / 语言
+2. **Muse Video 2.0 Generation Lock + Reference Manifest**：Model / Mode / Output resolution: 720P (fixed) / Duration: 1–60s / Aspect ratio / Reference manifest（Images i + Videos v + Audio a = total t ≤ 30）/ 每个 `@` 素材的参考角色
+3. **Listing 规格核对表（美区必填）**：listing_title / sku_variant / Product form factor / Presenter height / listed_dimensions / listed_pack_count / listed_material / listed_color / listed_accessories / 换算比例 / 是否待核对
+4. **重力 + 合规 + 一致性锁表**：支撑方式 + 接触证据 + 深度层序 + 尺度基准 + 数量 + 成人主导 + 儿童约束 + 透视方案 + 产品不变量 + 人物身份证 + 运镜方案
+5. **可直接复制的提示词正文**（代码块；美区必须含头部 Compliance Lock、`[Community & Ad Integrity Lock]`、`[Listing Spec Lock]`、尾部三段声明；Muse2 还必须含 `[Muse Video 2.0 Generation Lock]` 和 `[Reference Manifest — MUSE2]`（多素材模式）；全部必须含重力四锁）
+6. **风险与合规提示**：AIGC 标签 / 参考素材裁剪 / 锁脸边界 / 挂车单一性 / 画后比例复测提醒 / 文生视频产品一致性风险
 
 ---
 
 ## 工作流
 
-1. **Listing 规格读取（美区第一步）**：从用户挂车 Listing 提取标题/SKU/真实尺寸/件数/材质/颜色/配件；缺失标注待核对，禁止编造。
-2. **比例真值换算**：用 Listing 尺寸 ÷ 成人/参照物真实尺寸，得出允许的定性锚点；Listing 未知则中性无参照构图。
-3. **社区/广告合规预检**：确认无社区准则违规（暴力/仇恨/性暗示/危险/未成年人不当使用/隐私/未授权商标或名人）；确认无广告误导性内容（假前后对比、保证/永久/无副作用/瞬间见效、假评论/假背书/假稀缺/假倒计时）。
-4. **看图识品**：提取产品几何、装配密度、支撑方式、T1–T5 档位，判定最易误判的通用先验。
-5. **平台路由**：美区套用 2026-12 合规 + 尺寸真实性 + 社区准则/广告政策；抖音套用新广告法规则。
-6. **装配 5L 模板 + Community & Ad Integrity Lock + Listing Spec Lock**：帧基 + 主体锁（产品不变量 + 重力四锁 + 成人主导 + 透视锁 + 数量锁 + 2D 平面锁）+ 场域 + 演进 + 闸门。
-7. **过 47 项交付闸门 + 运行脚本**：`bin/validate_ecommerce_prompt.py --market us`（Listing 规格/比例锚点/透视/数量/重力/社区准则/广告政策/形态因子/防超大扫描，任一硬错误禁止交付）。
-8. **交付后画后复测**：首帧像素高度比例与 Listing 误差 ≤ ±10%；不合格重生成。
+1. **模型路由（第一步）**：用户未指定或说 Muse Video 2.0 → 走 Muse 2.0（720P / 1–60s / 三模式 / ≤30 素材）；明确说 Muse Video 1.0 → 旧版兼容（约 10s / 仅图片参考 / 不支持音频输入）。
+2. **模式路由（Muse 2.0）**：文生视频 / 首帧图生视频 / 多素材参考；确定 `@Image/@Video/@Audio` 角色与计数；多素材合计 ≤30。
+3. **Listing 规格读取（美区）**：从用户挂车 Listing 提取标题/SKU/Product form factor/Presenter height/真实尺寸/件数/材质/颜色/配件；缺失标注待核对，禁止编造。
+4. **比例真值换算**：用 Listing 尺寸 ÷ 成人/参照物真实尺寸，得出允许的定性锚点；Listing 未知则中性无参照构图（美区缺尺寸按硬错误拦截）。
+5. **社区/广告合规预检**：确认无社区准则违规（暴力/仇恨/性暗示/危险/未成年人不当使用/隐私/未授权商标或名人）；确认无广告误导性内容（假前后对比、保证/永久/无副作用/瞬间见效、假评论/假背书/假稀缺/假倒计时）。
+6. **看图识品**：提取产品几何、装配密度、支撑方式、T1–T5 档位，判定最易误判的通用先验。
+7. **平台路由**：美区套用 2026-12 合规 + 尺寸真实性 + 社区准则/广告政策；抖音套用新广告法规则。
+8. **装配 5L 模板 + Model Lock + Listing Spec Lock + Reference Manifest**：帧基（720P + 时长）+ 主体锁（产品不变量 + 重力四锁 + 成人主导 + 透视锁 + 数量锁 + 2D 平面锁）+ 场域 + 演进（按 1–60s 分配节拍）+ 闸门。
+9. **过 47 项交付闸门 + 运行脚本**：`bin/validate_ecommerce_prompt.py --market us --model auto|muse2|muse1`（Listing 规格/比例锚点/透视/数量/重力/社区准则/广告政策/形态因子/防超大 + Muse2 模型锁/时长/720P/参考素材数扫描，任一硬错误禁止交付）。
+10. **交付后画后复测**：首帧像素高度比例与 Listing 误差 ≤ ±10%；不合格重生成。
 
 ---
 
@@ -192,6 +229,7 @@ description: |
 | ★ **美区 2026-12 合规架构（唯一法定基准）** | `references/tiktok-us-compliance-2026-12.md` |
 | ★ **尺寸与比例真实性专项（2026-12-20 最新官方口径）** | `references/tiktok-us-size-fidelity-2026-12.md` |
 | ★ **TikTok 社区准则 + 广告误导性内容政策（2026-12-21）** | `references/tiktok-us-community-ad-2026-12.md` |
+| ★ **Muse Video 2.0 模型能力、三模式与参考素材锁（2026-12-26）** | `references/muse-video-2.md` |
 | ★ **重力锚定 + 深度层序 + 支撑白名单（协议 9/10/11）** | `references/ecommerce-universal-engine.md` |
 | ★ 5L 装配结构 + 47 项闸门 + 美区合规模板 | `references/prompt-template.md` |
 | ★ 双平台硬隔离矩阵 + 钩子库 + 抖音红线 | `references/douyin-vs-tiktok-rules.md` |
@@ -206,22 +244,33 @@ description: |
 
 ## 调用示例
 
-**美区手持类**
+**Muse Video 2.0 · 多素材参考（美区）**
 ```
-用 muse-video-prompt-skill 写 TikTok 美区带货提示词
-产品：（附图，Image 1 为成品主图）
-Listing 规格：（贴商品标题、SKU、尺寸、件数、材质、颜色、配件）
-时长：20 秒（2×10s）
+用 muse-video-prompt-skill 写 Muse Video 2.0 美区带货提示词
+模式：多素材参考（@Image1 产品主图、@Image2 细节图、@Video1 运镜参考、@Audio1 成人女声音色参考，共 4 个素材）
+Listing 规格：（贴商品标题、SKU、Product form factor、Presenter height、尺寸、件数、材质、颜色、配件）
+时长：30 秒
+画幅：9:16
 人设：35 岁美国妈妈，客厅
-要求：走美区 2026-12 合规 + 尺寸真实性架构，成人主导，产品必须写明支撑方式，纯净原片
+要求：固定 720P，走美区 2026-12 合规 + 尺寸真实性 + 形态因子 + 重力锚定
 ```
 
-**Listing 尺寸未知时**
+**Muse Video 2.0 · 首帧图生视频**
 ```
-用 muse-video-prompt-skill 写美区带货提示词
+用 muse-video-prompt-skill 写 Muse Video 2.0 首帧图生视频提示词
+首帧：@Image1（上传第一帧成品图）
+Listing 规格：（贴 Listing 信息）
+时长：10 秒
+画幅：9:16
+要求：固定 720P，从首帧自然延续，保持产品 1:1 一致
+```
+
+**Muse Video 1.0 兼容**
+```
+用 muse-video-prompt-skill 写 Muse Video 1.0 美区带货提示词
 产品：（附图）
-Listing 尺寸：暂未提供
-要求：不要编造尺寸，不要用人物/家具做比例参照，改用中性无参照构图，并在交付里提醒我补 Listing 规格
+Listing 规格：（贴 Listing 信息）
+时长：10 秒
 ```
 
-脚本自动执行 Listing 规格锁、比例锚点检查、透视真实性检查、SKU/数量锁、2D 平面锁、形态因子锁、防超大构型、重力四锁、成人主导锁、Clean Footage、解剖学约束、社区准则/广告政策与 22 项 Pre-Flight 自检。
+脚本自动执行 Muse Video 2.0 模型锁、Listing 规格锁、比例锚点检查、透视真实性检查、SKU/数量锁、2D 平面锁、形态因子锁、防超大构型、重力四锁、成人主导锁、Clean Footage、解剖学约束、社区准则/广告政策与 22 项 Pre-Flight 自检。

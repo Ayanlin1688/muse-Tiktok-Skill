@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Muse v18 电商提示词硬检脚本（TikTok Shop 美区 2026-12 合规 + 形态因子 + 尺寸真实性 + 社区准则/广告政策）
+"""Muse v19 电商提示词硬检脚本（Muse Video 2.0 模型锁 + TikTok Shop 美区 2026-12 合规 + 形态因子 + 尺寸真实性 + 社区准则/广告政策）
 
 用途：在交付前对提示词文本做确定性扫描。
 
@@ -32,6 +32,7 @@
 
 用法:
   python validate_ecommerce_prompt.py --market us --file prompt.txt
+  python validate_ecommerce_prompt.py --market us --model muse2 --file muse2-prompt.txt
   python validate_ecommerce_prompt.py --market cn --text "..."
 """
 import argparse
@@ -203,6 +204,25 @@ THREE_D_FORM_MARKERS = [
 FLAT_TITLE_MARKERS = [
     r"\bflat\b", r"\b2d\b", r"\bsticker\b", r"\bposter\b", r"\bwall\s+art\b",
     r"\bprinted\b", r"\bdecal\b", r"\bfelt\b",
+]
+
+# ------------------------------------------------- Muse Video 2.0 模型能力（2026-12-26）
+
+MUSE2_MODEL_MARKERS = [
+    r"\bMuse\s*Video\s*2(?:\.0)?\b",
+    r"\bMuse\s*视频\s*2(?:\.0)?\b",
+]
+
+MUSE2_GEN_LOCK_MARKERS = [
+    r"\[Muse\s*Video\s*2(?:\.0)?\s+Generation\s+Lock[^\]]*\]",
+]
+
+MUSE2_FIRST_FRAME_LOCK_MARKERS = [
+    r"\bFirst[\s-]?Frame\s+Lock\b",
+]
+
+MUSE2_REFERENCE_MANIFEST_MARKERS = [
+    r"\[Reference\s+Manifest\s*[—-]\s*MUSE2[^\]]*\]",
 ]
 
 # ------------------------------------------------- 社区准则 & 广告政策（2026-12-21）
@@ -863,7 +883,152 @@ def scan_gravity_anchor(text: str, pos_part: str):
     return errors, warnings
 
 
-def scan(text: str, market: str):
+def get_muse2_block(text: str) -> str:
+    m = re.search(
+        r"\[Muse\s*Video\s*2(?:\.0)?\s+Generation\s+Lock[^\]]*\](.*?)(?=\n\[|\Z)",
+        text,
+        re.IGNORECASE | re.DOTALL,
+    )
+    return m.group(1) if m else ""
+
+
+def scan_muse_video(text: str, model_mode: str = "auto"):
+    """Muse Video 2.0：模式 / 720P / 1–60s / 参考素材 ≤30 校验。"""
+    errors = []
+    warnings = []
+    has_model = any_match(MUSE2_MODEL_MARKERS, text)
+
+    if model_mode == "muse1":
+        if has_model:
+            errors.append(
+                "[模型冲突] 指定 Muse Video 1.0，但文本出现 Muse Video 2.0；请改为 1.0 兼容提示词或去掉旧模型声明"
+            )
+        return errors, warnings
+
+    if not (model_mode == "muse2" or (model_mode == "auto" and has_model)):
+        return errors, warnings
+
+    if not any_match(MUSE2_GEN_LOCK_MARKERS, text):
+        errors.append(
+            "[Muse Video 2.0 Generation Lock 缺失] Muse2 提示词必须包含 [Muse Video 2.0 Generation Lock]：Model / Mode / 720P / Duration 1–60s / Reference manifest"
+        )
+        return errors, warnings
+
+    block = get_muse2_block(text)
+
+    # Model
+    model_m = re.search(r"^\s*Model\s*:\s*(.+)$", block, re.MULTILINE)
+    if not model_m or not re.search(r"Muse\s*Video\s*2(?:\.0)?", model_m.group(1), re.IGNORECASE):
+        errors.append("[Muse2 模型字段错误] Generation Lock 必须写 Model: Muse Video 2.0")
+
+    # Mode
+    mode_m = re.search(r"^\s*Mode\s*:\s*(.+)$", block, re.MULTILINE)
+    mode_raw = mode_m.group(1).strip().lower() if mode_m else ""
+    mode_key = re.sub(r"[^a-z0-9\u4e00-\u9fff]+", " ", mode_raw).strip()
+    mode = None
+    if mode_key:
+        if "text to video" in mode_key or "文生视频" in mode_key:
+            mode = "text"
+        elif "first frame" in mode_key or "首帧" in mode_key:
+            mode = "first"
+        elif "multi reference" in mode_key or "多素材" in mode_key:
+            mode = "multi"
+    if not mode:
+        errors.append(
+            "[Muse2 Mode 错误] Mode 只能是 Text-to-Video / First-Frame Image-to-Video / Multi-Reference"
+        )
+
+    # 720P fixed
+    res_m = re.search(r"^\s*Output\s+resolution\s*:\s*(.+)$", block, re.MULTILINE)
+    if not res_m:
+        errors.append("[Muse2 分辨率缺失] Generation Lock 必须写 Output resolution: 720P (fixed)")
+    else:
+        res_val = res_m.group(1)
+        if not re.search(r"\b720\s*P\b", res_val, re.IGNORECASE):
+            errors.append(
+                f"[Muse2 分辨率错误] Muse Video 2.0 固定 720P 输出，当前写 `{res_val.strip()}`"
+            )
+        elif re.search(r"\b(?:1080|1440|2160|4320)\s*P\b|\b(?:4K|8K)\b", res_val, re.IGNORECASE):
+            errors.append(
+                f"[Muse2 分辨率错误] 不得在 Muse2 输出锁中混写更高分辨率：`{res_val.strip()}`"
+            )
+
+    # Duration 1–60
+    dur_m = re.search(
+        r"^\s*Duration\s*:\s*(\d+(?:\.\d+)?)\s*(?:s|sec|secs|seconds?|秒)(?![a-zA-Z])",
+        block,
+        re.MULTILINE | re.IGNORECASE,
+    )
+    if not dur_m:
+        errors.append("[Muse2 时长缺失] Generation Lock 必须写 Duration: N seconds (1–60 seconds)")
+    else:
+        duration = float(dur_m.group(1))
+        if duration < 1 or duration > 60:
+            errors.append(
+                f"[Muse2 时长错误] Muse Video 2.0 单条 1–60 秒，当前写 {duration:g} 秒；超过 60 秒必须拆段"
+            )
+
+    # Reference manifest
+    ref_m = re.search(r"^\s*Reference\s+manifest\s*:\s*(.+)$", block, re.MULTILINE | re.IGNORECASE)
+    i = v = a = total = limit = None
+    if not ref_m:
+        errors.append(
+            "[Muse2 Reference manifest 缺失] 必须写 Images i / Videos v / Audio a = total t / 30"
+        )
+    else:
+        ref_line = ref_m.group(1)
+        mm = re.search(
+            r"Images?\s*[:=]?\s*(\d+).*?Videos?\s*[:=]?\s*(\d+).*?Audios?\s*[:=]?\s*(\d+).*?total\s*[:=]?\s*(\d+)(?:\s*/\s*(\d+))?",
+            ref_line,
+            re.IGNORECASE,
+        )
+        if not mm:
+            errors.append(
+                f"[Muse2 Reference manifest 格式错误] 需写 `Images i / Videos v / Audio a = total t / 30`，当前为 `{ref_line.strip()}`"
+            )
+        else:
+            i, v, a, total = (int(mm.group(k)) for k in range(1, 5))
+            limit = int(mm.group(5)) if mm.group(5) else 30
+            if i + v + a != total:
+                errors.append(
+                    f"[Muse2 参考素材数量不符] Images {i} + Videos {v} + Audio {a} = {i+v+a}，但 total 写 {total}"
+                )
+            if total > 30 or limit > 30:
+                errors.append(
+                    f"[Muse2 参考素材超限] 图片+视频+音频合计最多 30 个，当前 total {total} / 上限写 {limit}"
+                )
+
+    # 实际 @ 引用与 manifest 对齐
+    actual = {"image": set(), "video": set(), "audio": set()}
+    for typ, num in re.findall(r"@(Image|Video|Audio)(\d+)", text, re.IGNORECASE):
+        key = typ.lower()
+        if key in actual:
+            actual[key].add(int(num))
+    actual_counts = (len(actual["image"]), len(actual["video"]), len(actual["audio"]))
+    if ref_m and i is not None and actual_counts != (i, v, a):
+        errors.append(
+            f"[Muse2 参考素材引用不符] manifest 声明 Images {i} / Videos {v} / Audio {a}，"
+            f"文本实际引用 @Image {actual_counts[0]} / @Video {actual_counts[1]} / @Audio {actual_counts[2]}"
+        )
+
+    if mode == "text":
+        if (total or 0) != 0 or any(actual_counts):
+            errors.append("[Muse2 模式错误] Text-to-Video 不应声明或引用任何 @Image/@Video/@Audio 参考素材")
+    elif mode == "first":
+        if (i or 0) < 1 or "@Image1" not in text:
+            errors.append("[Muse2 首帧模式错误] First-Frame Image-to-Video 必须有 @Image1 作为第一帧")
+        if not any_match(MUSE2_FIRST_FRAME_LOCK_MARKERS, text):
+            errors.append("[Muse2 首帧锁缺失] First-Frame 模式必须写 First-Frame Lock: @Image1 is the exact first frame ...")
+    elif mode == "multi":
+        if not any_match(MUSE2_REFERENCE_MANIFEST_MARKERS, text):
+            errors.append("[Muse2 Reference Manifest 缺失] Multi-Reference 必须写 [Reference Manifest — MUSE2] 并逐项声明 @ 素材角色")
+        if (total or 0) < 1:
+            errors.append("[Muse2 多素材模式错误] Multi-Reference 至少需要 1 个参考素材")
+
+    return errors, warnings
+
+
+def scan(text: str, market: str, model: str = "auto"):
     errors = []
     warnings = []
     pos_part, neg_part = split_positive_and_negative(text)
@@ -917,15 +1082,22 @@ def scan(text: str, market: str):
     errors.extend(e3)
     warnings.extend(w3)
 
+    # Muse Video 2.0 模型能力锁（两个市场都校验；auto 检测到 Muse2 时启用）
+    e4, w4 = scan_muse_video(text, model)
+    errors.extend(e4)
+    warnings.extend(w4)
+
     return errors, warnings
 
 
 def main():
     p = argparse.ArgumentParser(
-        description="Muse 电商提示词合规与一致性硬检（含 TikTok Shop US 2026-12）"
+        description="Muse 电商提示词合规与一致性硬检（含 Muse Video 2.0 + TikTok Shop US 2026-12）"
     )
     p.add_argument("--market", choices=["us", "cn"], required=True,
                    help="us=TikTok美区(含12项合规闸门), cn=中国抖音")
+    p.add_argument("--model", choices=["auto", "muse1", "muse2"], default="auto",
+                   help="auto=按文本检测 Muse Video 2.0；muse2=强制校验 Muse2 模型锁；muse1=旧版兼容")
     p.add_argument("--file", help="UTF-8 提示词文件路径")
     p.add_argument("--text", help="直接传入提示词文本")
     args = p.parse_args()
@@ -937,8 +1109,8 @@ def main():
     else:
         text = sys.stdin.read()
 
-    errors, warnings = scan(text, args.market)
-    print(f"=== Muse 电商提示词校验 ({args.market.upper()}) ===")
+    errors, warnings = scan(text, args.market, args.model)
+    print(f"=== Muse 电商提示词校验 ({args.market.upper()} · {args.model.upper()}) ===")
     if errors:
         print(f"拦截错误 ({len(errors)}):")
         for e in errors:

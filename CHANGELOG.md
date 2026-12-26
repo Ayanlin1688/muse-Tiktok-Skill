@@ -4,6 +4,48 @@
 
 ---
 
+## v19.0.0-muse-video-2 · 2026-12-26
+
+**新增 Muse Video 2.0 模型支持（保留 Muse Video 1.0 兼容）**
+
+- Muse Video 2.0 支持三种模式：
+  - 文生视频（Text-to-Video）
+  - 首帧图生视频（First-Frame Image-to-Video）
+  - 多素材参考（Multi-Reference）：图片 + 视频 + 音频合计最多 30 个
+- 输出固定 **720P**；单条时长 **1–60 秒** 可选；超过 60 秒必须拆段。
+- 新增 `references/muse-video-2.md`：模型路由、Generation Lock、三模式骨架、Reference Manifest、Reference 角色铁律、时长节拍表、校验规则。
+- `SKILL.md` 升级 **v19.0.0-muse-video-2**：
+  - 默认路由 Muse Video 2.0；明确说 Muse Video 1.0 时走旧版兼容模式；
+  - 新增第八组「Muse Video 2.0 模型能力锁」第 29/30 条；30 条铁律；
+  - 交付物改为六块，新增 Generation Lock + Reference Manifest；
+  - 调用示例更新为 Muse Video 2.0 多素材参考 / 首帧图生视频 / Muse Video 1.0 兼容。
+- `references/model-notes.md` 重写为 Muse Video 1.0 / 2.0 双模型边界表：
+  - 1.0：约 10 秒、仅图片参考、音频输入不支持（历史口径）；
+  - 2.0：1–60 秒、图片/视频/音频多素材参考合计 ≤30、固定 720P。
+- `references/prompt-template.md` 新增「零、Muse Video 2.0 模型装配」：Generation Lock、三模式、时长节拍；5L 标题升级 v19.0。
+- `references/ecommerce-universal-engine.md` 新增协议 12（模型路由 / Generation Lock / 三模式 / 时长节拍）。
+- `references/personal-defaults.md` 更新为 v19.0：默认 Muse Video 2.0、720P、1–60 秒，并清理旧版“零数字尺寸/人体家居参照”的过时表述。
+- `references/integration.md` / `references/stitch-workflow.md` 更新：Muse2 >60s 才拆段；Muse1 仍按约 10 秒拆段。
+- `bin/validate_ecommerce_prompt.py` 升级 v19：
+  - 新增 `--model auto|muse1|muse2`；
+  - 自动检测 `Muse Video 2.0` 并校验 `[Muse Video 2.0 Generation Lock]`；
+  - 拦截非 720P、Duration 不在 1–60s、Reference manifest 总数 >30 / i+v+a 与 total 不符、Mode 非法、首帧缺 `@Image1` 或 `First-Frame Lock`、多素材缺 `[Reference Manifest — MUSE2]`、文生视频声明参考素材；
+  - Muse Video 1.0 提示词不走 Muse2 检查，避免旧版误报。
+
+### 测试结果
+- Muse Video 2.0 多素材参考样例（2 图 + 1 视频 + 1 音频 = 4 / 30，30s，720P）：**0 错误**；
+- Muse Video 2.0 文生视频样例（0 素材，60s，720P）：**0 错误**；
+- Muse Video 2.0 首帧图生视频样例（@Image1 + First-Frame Lock，10s，720P）：**0 错误**；
+- Duration 61s → **拦截** `[Muse2 时长错误]`；
+- Output resolution 1080P → **拦截** `[Muse2 分辨率错误]`；
+- Reference total 31 / 30 → **拦截** `[Muse2 参考素材超限]`；
+- 首帧缺 First-Frame Lock → **拦截**；
+- 多素材缺 Reference Manifest → **拦截**；
+- `--model muse1` 强制校验 Muse2 提示词 → **拦截 [模型冲突]**；
+- 旧 v18 提示词（无 Muse2 声明）仍可正常通过，保持向后兼容。
+
+---
+
 ## v18.0.0-form-factor-guard · 2026-12-22
 
 **商品形态因子锁 + 防超大构型 + 比例换算一致性校验**

@@ -1,11 +1,11 @@
-# 5L 提示词装配结构 · 交付闸门（v19.0 · Muse Video 2.0 + 美区 2026-12 合规 + 尺寸真实性内置）
+# 5L 提示词装配结构 · 交付闸门（v20.0 · KK API Muse / Muse Video 2.0 + 美区 2026-12 合规 + 尺寸真实性内置）
 
 > 本文件是提示词装配车间。所有电商视频提示词按 **L1→L5 五层** 自上而下装配，每层只解决一类问题，层与层之间不重叠。
 > 正向段只写「会发生什么」，禁止项全部集中在 L5，避免语义打架。
 >
 > **美区（TikTok Shop US）额外强制**：头部必须带 `[TikTok Shop US Compliance Lock — December 2026 · Size Fidelity Edition]` 与 `[Listing Spec Lock — Size, Form Factor & Proportion Fidelity]` 块，尾部必须带 Listing + Clean Footage + Anatomical Integrity 三段声明。
 > 完整合规细则见 `references/tiktok-us-compliance-2026-12.md`；尺寸比例专项见 `references/tiktok-us-size-fidelity-2026-12.md`。
-> **Muse Video 2.0 额外强制**：头部必须带 `[Muse Video 2.0 Generation Lock]`，写明 Mode / Output resolution: 720P (fixed) / Duration: 1–60s / Reference manifest（图片+视频+音频合计 ≤30）；多素材参考必须带 `[Reference Manifest — MUSE2]`；首帧模式必须写 `First-Frame Lock`。详见 `references/muse-video-2.md`。
+> **Muse Video 2.0 额外强制**：头部必须带 `[Muse Video 2.0 Generation Lock]`，写明 API model / Mode / Output resolution: 720p (fixed) / Duration / Aspect ratio / Prompt limit: 10000 characters max / Reference manifest（图片+视频+音频合计 ≤30）；多素材参考必须带 `[Reference Manifest — MUSE2]`；首帧模式必须写 `First-Frame Lock`，素材引用用 `@图片1/@视频1/@音频1`。详见 `references/muse-video-2.md` 与 `references/kkone-muse-video-api.md`。
 
 ---
 
@@ -16,10 +16,12 @@
 ```text
 [Muse Video 2.0 Generation Lock]
 Model: Muse Video 2.0
-Mode: {Text-to-Video | First-Frame Image-to-Video | Multi-Reference}
-Output resolution: 720P (fixed)
-Duration: {N} seconds (1–60 seconds)
-Aspect ratio: {9:16 | 16:9 | 1:1}
+API model: {muse-video-2.0 | muse-video-2.0-edit | muse-video-2.0-extend}
+Mode: {Text-to-Video | First-Frame Image-to-Video | Multi-Reference | Video-Edit | Video-Extend}
+Output resolution: 720p (fixed)
+Duration: {N} seconds (standard 1–60, default 5; edit/extend 4–30, default 4)
+Aspect ratio: {16:9 | 9:16 | 1:1 | 4:3 | 3:4 | 21:9}
+Prompt limit: 10000 characters max
 Reference manifest: Images {i} / Videos {v} / Audio {a} = total {t} / 30
 ```
 
@@ -28,8 +30,10 @@ Reference manifest: Images {i} / Videos {v} / Audio {a} = total {t} / 30
 | 模式 | 必写内容 | 边界 |
 |---|---|---|
 | **Text-to-Video** | `Reference manifest: Images 0 / Videos 0 / Audio 0 = total 0 / 30`；文字写全产品/人物/场景/动作/镜头/光线 | 无参考素材；产品一致性弱于参考模式 |
-| **First-Frame Image-to-Video** | `@Image1` 固定为 exact first frame；写 `First-Frame Lock` | 后续运动从第一帧自然延续；禁止重设首帧产品/人物/背景 |
-| **Multi-Reference** | `[Reference Manifest — MUSE2]`；逐项声明 `@Image/@Video/@Audio` 角色；总数 ≤30 | `@Image1` 产品身份第一基准；`@Video` 只参考运镜/节奏；`@Audio` 只参考音色/节奏/配乐 |
+| **First-Frame Image-to-Video** | `images` 第一张为首帧；`@图片1` 固定为 exact first frame；写 `First-Frame Lock` | 后续运动从第一帧自然延续；禁止重设首帧产品/人物/背景 |
+| **Multi-Reference** | `[Reference Manifest — MUSE2]`；逐项声明 `@图片/@视频/@音频` 角色；图片 ≤20、视频 ≤5、音频 ≤5，合计 ≤30 | `@图片1` 产品身份第一基准；`@视频` 只参考运镜/节奏；`@音频` 只参考音色/节奏/配乐 |
+| **Video-Edit** | `API model: muse-video-2.0-edit`；原视频放 `videos[0]`；duration 4–30，成片秒数 | 保留动作/运镜，改风格/服装/背景；返回新文件 |
+| **Video-Extend** | `API model: muse-video-2.0-extend`；原视频放 `videos[0]`；duration 4–30，新增片段秒数 | 从最后一帧继续；提示词写接下来发生的动作；返回新增片段 |
 
 ### 0.3 时长节拍（1–60 秒）
 
@@ -40,11 +44,11 @@ Reference manifest: Images {i} / Videos {v} / Audio {a} = total {t} / 30
 | 16–30s | 0–3s 钩子 / 3–20s 2–3 个受控微动作 / 20–30s 生活化收束 |
 | 31–60s | 0–3s 钩子 / 3–15s 场景与产品 / 15–45s 多个受控实证节拍 / 45–60s 收束；每 5–8s 只做一个主要动作 |
 
-> >60s 必须拆成多条（每条 ≤60s）；Muse Video 1.0 仍按旧版约 10 秒拆段。
+> Muse2 标准单条 >60s 必须拆多条；edit/extend 4–30s；旧版 `muse（按秒计费）` 仅 10/20/30/40s，`muse（按条计费）` 固定 10s。
 
 ---
 
-## 一、5L 五层结构总览（v19.0）
+## 一、5L 五层结构总览（v20.0）
 
 | 层 | 名称 | 解决什么 | 缺了会怎样（真实翻车现象） |
 |---|---|---|---|
@@ -88,59 +92,57 @@ Reference manifest: Images {i} / Videos {v} / Audio {a} = total {t} / 30
 
 ---
 
-## 三、英文装配模板（TikTok Shop 美区直用 · 2026-12 尺寸真实性版）
+## 三、英文装配模板（TikTok Shop 美区直用 · Muse 2.0 紧凑版）
 
-> **这份模板已内置五大防火墙 + Listing Spec Lock，可直接套用。**
-> 五处不可删：头部 Compliance Lock、`[Community & Ad Integrity Lock]`、`[Listing Spec Lock — Size, Form Factor & Proportion Fidelity]`、L2 的 Adult Presenter Lock、尾部三段声明。
-> **先做 Listing 规格核对**：见下方「四、Listing Spec Intake」；Listing 尺寸未知时不得编造数字，也不得使用人物/家具比例锚点。
+> 可直接套用。五处不可删：Compliance Lock、`[Community & Ad Integrity Lock]`、`[Listing Spec Lock — Size, Form Factor & Proportion Fidelity]`、Adult Presenter Lock、尾部三段声明。
+> Muse2 提示词总字符数必须 ≤10000（生成后运行 validator 检查）。
 
 ```text
 [TikTok Shop US Compliance Lock — December 2026 · Size Fidelity Edition]
-Adult presenter only: a 25-42 year old American creator leads every demonstration and delivers all spoken dialogue in a warm natural American adult voice. If a child appears at all, the child stays in the soft-focus background, never addressing the lens, never speaking, occupying well under twenty percent of frame time.
-Single-product fidelity: only the linked listing product appears in frame, in the exact listed variant and quantity. This product's proportions, colors, closures, material and included accessories strictly reflect the linked TikTok Shop listing.
-True-to-listing sizing only: all scale and proportion must be derived from the linked listing's actual dimensions. Never use composition, perspective, labels or reference objects to make the product look larger, taller, thicker, smaller or lighter than listed.
+Adult presenter only: a 25-42 year old American creator leads every demonstration and delivers all dialogue in a warm natural adult American voice. Any child stays soft-focus background, never addressing the lens, never speaking, under twenty percent frame time.
+Single-product fidelity: only the linked listing product appears, in the exact listed variant and quantity; proportions, colors, materials and accessories reflect the listing.
+True-to-listing sizing only: derive all scale from the listing's actual dimensions; never use composition, perspective, labels or reference objects to make the product look larger, taller, thicker, smaller or lighter than listed.
 
 [Community & Ad Integrity Lock — December 2026]
-All content complies with TikTok Community Guidelines and TikTok Advertising Policies. No deceptive, misleading or false claims; no fake before-and-after results; no guaranteed or permanent outcomes; no unrealistic performance; no fabricated reviews, endorsements or scarcity; no harmful, violent, hateful, sexually explicit or exploitative content; no misuse of minors; no unauthorized trademarks, celebrity likeness or private information.
-All claims are limited to firsthand sensory experience grounded in the product's actual functions and the linked listing. No AI-filtered or composited fake results. Content is disclosed as AI-generated where applicable.
+All content complies with TikTok Community Guidelines and TikTok Advertising Policies. No deceptive or misleading claims, fake before-and-after results, guaranteed/permanent outcomes, unrealistic performance, fabricated reviews/endorsements/scarcity, harmful/hateful/violent/sexually explicit content, misuse of minors, unauthorized trademarks/celebrity likeness or private information. Claims are limited to firsthand sensory experience grounded in actual product functions and the listing. Content is disclosed as AI-generated where applicable.
 
 [Listing Spec Lock — Size, Form Factor & Proportion Fidelity]
-Linked listing: {exact listing title} | SKU variant: {exact SKU/color/size/model} | Product form factor: {2D flat sheet | flat balloon | 3D dimensional | 3D assembled | kit — classify from listing title and main image; never upgrade a flat/2D listing to a full standing 3D item} | Presenter height: {adult height in cm — for scale math only, never spoken or rendered} | Listed dimensions: {exact dimensions from listing — metadata only, never render as on-screen text or speak aloud} | Listed pack count: {exact count} | Listed material: {material} | Listed color: {color} | Listed accessories: {exact included accessories}.
-Proportion Truth: the product's rendered size, height, width, thickness and capacity must exactly match the linked listing's stated dimensions. Derived scale anchor: {only if listing dimensions are known — spec-derived truthful anchor, e.g. top reaches around the presenter's chest; product and presenter share the same depth plane}. If listing dimensions are unknown, write "neutral framing with no size reference object" and do not invent numbers.
-Perspective Lock: eye-level camera at a natural standing distance; no low-angle hero shot, no wide-angle distortion, no fisheye, no forced perspective, no foreground enlargement; product and any reference object share the same depth plane; no zoom that changes apparent product size.
-Quantity & Variant Lock: exactly {listed count} unit(s) of {listed variant}; no extra units, no unlisted colors, no unlisted accessories, no different size sample.
-2D Flatness Lock (if product is flat/2D): the product stays flat, thin and planar; no fake 3D relief, no embossed texture, no raised layers, no popped-out thickness, no rotation that invents depth.
-Scale Guard: never present the product larger than the listed dimensions; do not show a flat/2D listing as a full standing 3D assembled item; product height must not exceed the listed height; camera distance and perspective must not make it appear taller, wider or thicker.
-Form Factor Lock: {if 2D flat sheet: one flat single-layer sheet only, stays flat and planar in every frame; if flat balloon: one flat single-layer foil balloon with thin inflated film, never a full standing assembled tree and never a 3D volumetric tree; if 3D: maintain the exact listed 3D geometry; never convert between 2D and 3D forms}
+Linked listing: {exact title} | SKU variant: {exact SKU} | Product form factor: {2D flat sheet | flat balloon | 3D dimensional | 3D assembled | kit} | Presenter height: {cm} | Listed dimensions: {listing dimensions — metadata only} | Listed pack count: {exact count} | Listed material: {material} | Listed color: {color} | Listed accessories: {included}.
+Proportion Truth: rendered size, height, width, thickness and capacity equal the listed dimensions. Derived scale anchor: {spec-derived anchor with ratio, e.g. about 0.62 of her standing height; product and presenter share one depth plane}.
+Perspective Lock: eye-level camera, natural standing distance; no low-angle hero shot, wide-angle distortion, fisheye, forced perspective, foreground enlargement or zoom changing apparent product size; product and reference objects share the same depth plane.
+Quantity & Variant Lock: exactly {listed count} unit(s) of {listed variant}; no extra units, unlisted colors/accessories or different size samples.
+2D Flatness Lock (if flat/2D): product stays flat, thin and planar; no fake 3D relief, embossed texture, raised layers, popped-out thickness or rotation inventing depth.
+Scale Guard: never present the product larger than the listed dimensions; do not show a flat/2D listing as a full standing 3D assembled item; product height must not exceed listed height; camera distance and perspective must not make it appear taller, wider or thicker.
+Form Factor Lock: {2D flat sheet: one flat single-layer sheet; flat balloon: one flat single-layer foil balloon with thin inflated film, never full standing assembled tree/3D volumetric; 3D: maintain exact listed 3D geometry; never convert 2D/3D forms}.
 
-[L1 Frame Base] Vertical 9:16, ~10s. Shot handheld on an Apple iPhone 17 Pro Max main wide camera, native bt709 color profile, deep focus with natural phone auto-exposure (bright window light clips slightly, indoor shadows carry faint sensor grain), subtle single-arm drift and slight motion softness on wrist movement. Realistic skin pores with faint natural forehead sheen from body heat, real sheen-free matte texture. Natural perspective at a normal standing distance, no lens distortion.
+[L1 Frame Base] Vertical 9:16, ~10s. Handheld Apple iPhone 17 Pro Max main wide camera, bt709, deep focus, natural auto-exposure (slight window highlight clipping, faint indoor sensor grain), subtle single-arm drift and wrist motion softness; natural perspective, no lens distortion. Real skin pores, faint forehead sheen, matte texture.
 
-[L2 Subject Lock · Product & View Lock] Exactly the listed quantity of the single linked SKU throughout all cuts.
-View Lock (V-Hero 45-Degree Master Angle): the camera holds an eye-level 45-degree three-quarter angle at normal standing distance, showing the full product from base to top with no axial distortion and no low-angle exaggeration.
-Physical invariants: {material & surface finish}, {3D geometry & silhouette / for 2D items: flat thin planar die-cut shape}, {color zoning & boundaries}, {component whitelist}, {spec-derived scale anchor; ZERO numbers outside the Listing Spec Lock block}.
-3D Assembly & Silhouette Lock: {for multi-part/tiered 3D items only: cascading shingles tightly overlap with ZERO vertical gaps, completely concealing any inner frame, forming a solid dense volume; for 2D flat items: keep the product flat and planar — no fake 3D relief, no embossed texture, no raised layers, no popped-out thickness}.
-Anti-Category-Prior Definition: It is a {specific physical definition}, definitely not a {common generic category look-alike}.
-Cross-Cut Permanence: Across all cuts, pans and angle shifts it remains the exact same physical unit in the exact same variant and quantity, never substituted, never enlarged or shrunk. {Product label} faces the lens upright and legible.
+[L2 Product & View Lock] Exactly the listed quantity of the linked SKU throughout all cuts.
+View Lock (V-Hero 45°): eye-level 45-degree three-quarter angle at normal standing distance, full product base to top, no axial distortion or low-angle exaggeration.
+Physical invariants: {material/finish}, {3D geometry & silhouette / flat thin planar shape for 2D}, {color boundaries}, {component whitelist}, {spec-derived scale anchor; no numbers outside Listing Spec Lock}.
+3D Assembly & Silhouette Lock: {multi-part 3D: layered parts tightly overlap with zero vertical gaps, hiding inner frame, solid dense volume; 2D flat: remain flat and planar, no fake 3D relief, embossed texture, raised layers or popped-out thickness}.
+Anti-Category-Prior: It is a {specific physical definition}, not a {common generic look-alike}.
+Cross-Cut Permanence: same physical unit, same variant and quantity across all cuts/angles/pans, never substituted or resized. {Product label} faces lens upright and legible.
 
-[L2 Subject Lock · Gravity & Contact] Support Lock: the product rests {flush against the painted wall | on the solid tabletop | firmly in the right hand | hung from a visible brass hook | magnetically clamped to the bare steel frame | standing upright on the carpet}, with unmistakable physical contact at every frame.
-Contact Evidence: a soft contact shadow pools exactly where the product meets the surface, the surrounding surface stays continuous behind and beside it, and a faint occlusion seam runs along the touching edge. The product is never drawn as a floating overlay.
-Depth Order Lock: the presenter stands clearly in front of the product, and the product plane never intersects or slices through her body, arms or hands. Zero translucent overlap, zero ghosted layers.
-Scale Constancy: the product's apparent height stays fixed at the spec-derived anchor — {only if listing dimensions are known: derived anchor; if unknown: neutral framing with no size reference object} — across the entire clip, with zero zoom drift and zero size jump between cuts.
+[L2 Gravity & Contact] Support Lock: the product rests {flush against painted wall | on solid tabletop | firmly in right hand | hung from visible brass hook | magnetically clamped to bare steel frame | standing upright on carpet}, with unmistakable contact every frame.
+Contact Evidence: soft contact shadow pools where product meets surface, surrounding surface stays continuous; faint occlusion seam along touching edge; never drawn as a floating overlay.
+Depth Order Lock: presenter stands clearly in front of product; product plane never intersects/slices through body, arms or hands; zero translucent overlap, zero ghosted layers.
+Scale Constancy: apparent height stays fixed at the spec-derived anchor across the clip, with zero zoom drift and zero size jump between cuts.
 
-[L2 Subject Lock · Person & Adult Presenter Lock] A 25-42 year old American creator: {hair with fixed clip/band}, {fixed earrings}, {top and bottom with fabric texture}, {worn accessories}, all holding position across all scenes. Calm conversational micro-expressions only, natural blinking, real pores and fine flyaway hair. This adult leads every demonstration and speaks all lines aloud.
+[L2 Person] A 25-42 year old American creator: {hair with fixed clip/band}, {fixed earrings}, {top/bottom fabric and color}, {worn accessories}, constant across scenes. Calm conversational micro-expressions, natural blinking, real pores and fine flyaway hair. This adult leads every demonstration and speaks all lines aloud.
 
-[L3 Set Field] {Authentic US home / car / patio / garage setting}, {key light plus fill light and their color temperature relationship}, plus {4–6 static everyday props} that stay still the whole clip. Reference objects, if any, are real, unbranded, and placed on the same depth plane as the product; they are never used to exaggerate product size.
+[L3 Set] {Authentic US home/car/patio/garage}: {key + fill light and color temperature}, plus {4–6 static everyday props}. Reference objects, if any, are real, unbranded and on the same depth plane as the product; never used to exaggerate size.
 
 [L4 Beat Flow · Adult Spoken Delivery]
-  0–3s (0.0s Audio-Onset Hook): Action already underway — {specific hold or interaction}. Continuous low room tone from 0.0s. [Voiceover]: warm natural American adult female voice, conversational, no salesy shouting. "Numeric-free hook line, max 12 words."
-  3–7s (Single Controlled Proof): One restrained verification action only — {single action}. Continues smoothly with a first-person sensory claim: "{personal experience line, max 14 words}"
-  7–10s (Slice-of-Life Landing): {casual put-down gesture} and the clip ends mid-gesture, with no posed smile and no call to action.
+0–3s (Hook): action already underway — {specific hold/interaction}. Low room tone from 0.0s. [Voiceover]: warm natural American adult female voice, conversational, no shouting. "{numeric-free hook, ≤12 words}".
+3–7s (Single Controlled Proof): one restrained verification action — {single action}. First-person sensory line: "{≤14 words}".
+7–10s (Landing): {casual put-down gesture}; clip ends mid-gesture, no posed smile, no call to action.
 
 [L5 Gate]
-Listing Compliance Note: Proportions, colors, closures, components, materials, variant and quantity strictly reflect the linked TikTok Shop listing. Rendered size must match the listing's stated dimensions; no composition, perspective, label or reference-object trick exaggerates or shrinks the product.
-Clean Footage: entirely free of on-screen text, subtitles, discount stickers, floating price badges and watermarks. The lower-right corner is kept completely clear and unobstructed for the TikTok Shop orange basket.
+Listing Compliance Note: proportions, colors, closures, components, materials, variant and quantity reflect the linked listing; rendered size matches stated dimensions; no composition, perspective, label or reference-object trick exaggerates or shrinks the product.
+Clean Footage: entirely free of on-screen text, subtitles, discount stickers, floating price badges and watermarks; lower-right corner completely clear for TikTok Shop orange basket.
 Anatomical Integrity: exactly two natural human hands, one left and one right, five fingers each, zero extra limbs, zero anatomical distortion.
-Restrictions: solo minor presenting, child voiceover, child endorsing the product, oversized, extra-large, giant, huge, massive, jumbo, life-size, full-size, king-size, xl, xxl, 100%, unbreakable, indestructible, cures, guaranteed, forever, cheapest, factory bankrupt, on-screen text, subtitles, price stickers, countdown bubbles, lower-right corner obstruction, Tesla, Ford, Toyota, BMW, Mercedes, Apple logo, Samsung logo, glossy plastic skin, waxy forehead sheen, third hand, extra fingers, product morphing, different product category, numeric size labels, specific prices, forced perspective, wide-angle distortion, fisheye, low-angle hero shot, foreground enlargement, close-up wide-angle, product appears larger than listing, product appears smaller than listing, extra units beyond listed pack count, unlisted variant, unlisted accessories, fake 3D relief, embossed texture, raised layers, popped-out thickness, rotating 2D product as 3D, misleading claims, false before-and-after comparison, fake results, guaranteed results, permanent results, no side effects, instant results, works for everyone, fake reviews, fake endorsements, fake scarcity, fake countdown, harmful content, violent content, hateful content, sexually explicit content, exploitation of minors, unauthorized celebrity likeness, private information, {specific generic category exclusions}.
+Restrictions: solo minor presenting, child voiceover, child endorsing, misleading or false claims, fake before/after results, guaranteed/permanent/no-side-effect/instant/works-for-everyone outcomes, fake reviews/endorsements/scarcity/countdowns, oversized or exaggerated product size, full-standing 3D rendering of flat/2D listings, wrong/unlisted variant or extra units, brand logos of Tesla/Ford/Toyota/BMW/Mercedes/Apple/Samsung, on-screen text/subtitles/price stickers/countdown bubbles, lower-right obstruction, third hand/extra fingers, product morphing/wrong category, numeric size labels/specific prices, {specific category exclusions}.
 ```
 
 ---

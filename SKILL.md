@@ -1,11 +1,11 @@
 ---
 name: muse-video-prompt-skill
-version: 19.0.0-muse-video-2
+version: 20.0.0-kkone-muse-params
 author: Ayanlin1688
 source: https://github.com/Ayanlin1688/muse-Tiktok-Skill
 license: MIT (attribution required — retain copyright notice and source)
 description: |
-  Muse 内置视频（Muse Video）全类目电商带货提示词工厂 · v19.0 新增 Muse Video 2.0 支持（文生视频 / 首帧图生视频 / 多素材参考，图片+视频+音频合计最多 30 个，固定 720P，单条 1–60 秒），同时保留 Muse Video 1.0 兼容模式 + 美区大小/形态/社区/广告合规 + 重力锚定版。
+  Muse 内置视频（Muse Video）全类目电商带货提示词工厂 · v20.0 按 KK API 文档核对 Muse / Muse Video 2.0 参数：muse-video-2.0 / -edit / -extend；旧版 muse（按秒计费/按条计费）；固定 720p；Muse2 1–60 秒、10000 字符、图片≤20/视频≤5/音频≤5 合计≤30；保留美区大小/形态/社区/广告合规 + 重力锚定。
   只产「可直接粘贴的爆款提示词脚本」，生成由用户自己的工具完成。
   核心能力：
   ① Listing 规格硬锁（Listing Spec Lock）：生成美区提示词前强制读取挂车 Listing 的标题、SKU 变体、真实尺寸、件数、材质、颜色、配件；禁止编造。
@@ -20,11 +20,12 @@ description: |
   ⑩ 新增 TikTok 社区准则（Community Guidelines）与 TikTok 广告误导性内容政策（Advertising Policies）双层约束：禁止误导性宣称、假前后对比、保证结果、永久/无副作用/瞬间见效、假评论/假背书/假稀缺/假倒计时、暴力/仇恨/性暗示/危险行为/未成年人不当使用/隐私泄露/未授权商标或名人肖像；美区提示词必须含 `[Community & Ad Integrity Lock]` 块。
   ⑪ 47 项交付闸门 + 确定性校验脚本 bin/validate_ecommerce_prompt.py（Listing 规格/尺寸/透视/重力/美区合规/社区准则与广告政策扫描）。
   ⑫ 新增商品形态因子锁（Product Form Factor Lock）与防超大构型锁（Anti-Oversize Guard）：强制区分 `2D flat sheet / flat balloon / 3D dimensional / 3D assembled / kit`；Listing 写 `flat` 的 51 inch 气球、40.5"x27.5" 毛毡 DIY 套装，严禁生成 full standing / standing assembled / 3D volumetric / freestanding / oversized 形态；画后增加形态因子核对。
-  ⑬ 新增 Muse Video 2.0 模型能力：文生视频（Text-to-Video）、首帧图生视频（First-Frame Image-to-Video）、多素材参考（Multi-Reference：图片、视频、音频合计最多 30 个）；固定 720P 输出；单条时长 1–60 秒可选；Muse Video 1.0 兼容模式继续支持。
+  ⑬ 新增 Muse Video 2.0 模型能力：文生视频（Text-to-Video）、首帧图生视频（First-Frame Image-to-Video）、多素材参考（Multi-Reference：图片、视频、音频合计最多 30 个）；固定 720p 输出；单条时长 1–60 秒可选；旧版 muse 兼容模式继续支持。
+  ⑭ 按 KK API 配置文档核对并补齐：Muse Video 2.0 的 edit/extend、默认 5 秒、提示词最多 10000 字符、6 种比例、20 图/5 视频/5 音频、单个素材 ≤40MiB、官方引用 `@图片1/@视频1/@音频1`；旧版 `muse（按秒计费）`（仅 10/20/30/40 秒、≤4 图）与 `muse（按条计费）`（固定 10 秒、三类素材合计 ≤10）。
   Use when asked to Muse提示词、电商带货提示词、全类目实拍脚本、Muse电商、TikTok Shop 美区合规、尺寸不符扣分、产品悬空修复、多模态参考生视频、产品一致性、人物一致性、换品类提示词、Muse防违规、Muse带货脚本。
 ---
 
-# Muse 提示词工厂 · v19.0 Muse Video 2.0 + 美区形态因子锁 + 防超大构型 + 社区准则 + 广告政策 + 尺寸真实性版
+# Muse 提示词工厂 · v20.0 KK API Muse / Muse Video 2.0 参数核实版 + 美区形态因子锁 + 防超大构型 + 社区准则 + 广告政策 + 尺寸真实性版
 
 ## 定位
 只产**电商带货提示词**。核心目标七件事：**尺寸不扣分、产品不悬空、美区不违规、产品 1:1 一致、人物全程一致、20s/30s 拼接不崩、画面真机实拍有剧情**。
@@ -36,24 +37,31 @@ description: |
 
 ---
 
-## Muse 系列模型路由（2026-12-26 新增）
+## Muse 系列模型路由（2026-12-26 新增，按 KK API 文档核对）
 
-| 用户指定 | 使用模型/模式 | 关键参数 |
+| 模型编码（提交值） | 模式/用途 | 关键参数 |
 |---|---|---|
-| 未指定 / 说 `Muse Video 2.0` / `Muse 2.0` / `Muse 视频 2.0` | **Muse Video 2.0（默认）** | 固定 **720P**；单条 **1–60 秒** 可选；文生视频 / 首帧图生视频 / 多素材参考（图片+视频+音频合计 **≤30 个**） |
-| 明确说 `Muse Video 1.0` / 旧版 Muse | **Muse Video 1.0 兼容模式** | 沿用旧规则：单条约 10 秒、仅图片参考、音频输入不支持（历史口径） |
+| `muse-video-2.0`（默认） | 文生视频 / 首帧图生视频 / 多素材参考 | 固定 **720p**；**1–60 秒整数，默认 5 秒，步长 1**；图片 ≤20、视频 ≤5、音频 ≤5，合计 **≤30**；单素材 ≤40 MiB、公网 URL；**prompt ≤10000 字符**；比例 16:9/9:16/1:1/4:3/3:4/21:9 |
+| `muse-video-2.0-edit` | 保留动作/运镜，编辑风格/服装/背景 | 固定 720p；`duration` 为编辑后成片秒数 **4–30，默认 4**；**原视频必须放 `videos[0]`**；其余参考上限/10000 字符同标准版 |
+| `muse-video-2.0-extend` | 从原视频最后一帧继续生成 | 固定 720p；`duration` 为**新增片段秒数 4–30，默认 4**；原视频必须放 `videos[0]`；其余参考上限/10000 字符同标准版 |
+| `muse（按秒计费）`（上游 `muse-2`） | 旧版 muse（按秒） | 固定 720p；**仅 10/20/30/40 秒**；**最多 4 张图片，0 视频，0 音频**；比例 1:1/16:9/9:16/4:3/3:4；prompt 上限文档未注明 |
+| `muse（按条计费）`（上游 `muse`） | 旧版 muse（按条） | 固定 720p；**固定 10 秒**；图片/视频/音频各 ≤10，但**合计 ≤10**；比例 1:1/16:9/9:16/4:3/3:4；prompt 上限文档未注明 |
 
-**Muse Video 2.0 三种模式：**
+> 旧称呼 `Muse Video 1.0` 无额外说明时，按 `muse（按秒计费）` 兼容处理（10/20/30/40 秒、≤4 图、无视频/音频）；需要 `muse（按条计费）` 时明确该编码。
+
+**Muse Video 2.0 三种标准模式：**
 
 1. **文生视频（Text-to-Video）**：无参考素材，文字定义产品/人物/场景/动作/镜头/光线；产品一致性风险高于参考图模式。
-2. **首帧图生视频（First-Frame Image-to-Video）**：`@Image1` 固定为第一帧；后续运动从第一帧自然延续，禁止重设首帧的产品/人物/场景。
+2. **首帧图生视频（First-Frame Image-to-Video）**：图片放 `images`，`@图片1` 固定为第一帧；后续运动从第一帧自然延续，禁止重设首帧的产品/人物/场景。
 3. **多素材参考（Multi-Reference）**：图片、视频、音频可混合参考，合计最多 **30 个**；每个 `@` 素材必须声明参考角色：
-   - `@Image1` 产品身份第一基准；其他图片只补细节；
-   - `@Video` 只参考运镜/动作/节奏/场景气质，不得混入其他商品身份；
-   - `@Audio` 只参考音色/节奏/配乐/环境声，成人音色，不得儿童推销/虚假代言/误导性宣称；
-   - 总数 `i + v + a ≤ 30`。
+   - `@图片1` 产品身份第一基准；其他图片只补细节；
+   - `@视频` 只参考运镜/动作/节奏/场景气质，不得混入其他商品身份；
+   - `@音频` 只参考音色/节奏/配乐/环境声，成人音色，不得儿童推销/虚假代言/误导性宣称；
+   - 总数 `i + v + a ≤ 30`，且 `i ≤20, v ≤5, a ≤5`；单个参考素材 ≤40 MiB，使用公网 URL。
 
-详细装配模板与校验规则见 `references/muse-video-2.md`。
+**提示词字符上限：** `muse-video-2.0` / `-edit` / `-extend` 的 prompt 最多 **10000 字符**；提示词正文含强制锁块的总长度必须 ≤10000。旧版 `muse` 文档未注明上限。
+
+完整参数表见 `references/kkone-muse-video-api.md`；装配模板与校验规则见 `references/muse-video-2.md`。
 
 ---
 
@@ -115,7 +123,7 @@ description: |
 ### 第四组 · 产品与人物一致性
 
 18. **多图主从消歧法则（2–4 张图）**
-    - `@Image1` 为 100% 成品几何唯一基准；辅助图仅补充表面细节，绝不可拆散主图。
+   - `@图片1` 为 100% 成品几何唯一基准；辅助图仅补充表面细节，绝不可拆散主图。
 19. **3D 装配密度与轮廓锁（Assembly Density Lock）**
     - 组装/多层 3D 产品锁死层叠零缝隙、完全包覆隐藏立柱、实心饱满轮廓；2D 产品改用 Flatness Lock，不得做成假 3D。
 20. **唯一就绪定态法则（Ready-Stance - Zero Articulation）**
@@ -163,13 +171,15 @@ description: |
 ### 第八组 · Muse Video 2.0 模型能力锁（2026-12-26 新增）
 
 29. **模型与输出锁（Muse Video 2.0 Generation Lock）★★★**
-    - 默认路由 Muse Video 2.0；若用户说 Muse Video 1.0 则走旧版兼容规则；
-    - Muse2 提示词必须写 `[Muse Video 2.0 Generation Lock]`：`Model: Muse Video 2.0`、`Mode`（Text-to-Video / First-Frame Image-to-Video / Multi-Reference）、`Output resolution: 720P (fixed)`、`Duration: N seconds (1–60)`、画幅、参考素材计数；
-    - 固定 720P 输出；单条 1–60 秒；超过 60 秒必须拆段；禁止在生成锁里请求 1080P/4K/8K。
+    - 默认路由 `muse-video-2.0`；编辑/续写分别用 `muse-video-2.0-edit` / `muse-video-2.0-extend`；旧版 `muse（按秒计费）` 与 `muse（按条计费）` 按各自参数执行；
+    - Muse2 提示词必须写 `[Muse Video 2.0 Generation Lock]`：`Model: Muse Video 2.0`、`API model: muse-video-2.0`、`Mode`、`Output resolution: 720p (fixed)`、`Duration`、`Aspect ratio`、`Prompt limit: 10000 characters max`、`Reference manifest`；
+    - 标准生成 1–60 秒整数（默认 5）；编辑/续写 4–30 秒整数（默认 4）；旧版 `muse（按秒计费）` 仅 10/20/30/40 秒，`muse（按条计费）` 固定 10 秒；禁止在生成锁里请求 1080P/4K/8K；
+    - 所有 Muse2 三款 prompt 总字符数必须 ≤10000。
 30. **参考素材角色锁（Reference Manifest Lock）★★★**
-    - 多素材参考必须写 `[Reference Manifest — MUSE2]`，逐项声明 `@Image/@Video/@Audio` 的参考角色；
-    - 图片 + 视频 + 音频合计最多 30 个，超过 30 必须删减/合并；
-    - 首帧模式必须锁定 `@Image1` 为 exact first frame；文生视频不得声明参考素材；多素材模式不得用参考视频里的其他商品替换目标产品；
+    - 多素材参考必须写 `[Reference Manifest — MUSE2]`，逐项声明 `@图片/@视频/@音频` 的参考角色；
+    - 图片 ≤20、视频 ≤5、音频 ≤5，合计最多 30 个；单个素材 ≤40 MiB，公网 URL；超过必须删减/合并；
+    - 首帧模式必须把首帧放 `images` 并锁定 `@图片1` 为 exact first frame；文生视频不得声明参考素材；多素材模式不得用参考视频里的其他商品替换目标产品；
+    - 编辑/续写必须把原视频放 `videos[0]`，提示词用 `@视频1` 指代；`muse-video-2.0-edit` duration 为成片秒数，`muse-video-2.0-extend` duration 为新增片段秒数；
     - 参考素材的合规要求与主提示词相同：无儿童推销、无虚假代言、无未授权名人声音/肖像、无品牌侵权。
 
 ---
@@ -198,8 +208,8 @@ description: |
 
 ## 唯一交付物：六块标准结构
 
-1. **一句话说明**：模型（Muse Video 2.0 / 1.0）/ 模式（文生视频 / 首帧图生视频 / 多素材参考）/ 平台 / 品类档位（T1–T5）/ 画幅 / 时长 / 语言
-2. **Muse Video 2.0 Generation Lock + Reference Manifest**：Model / Mode / Output resolution: 720P (fixed) / Duration: 1–60s / Aspect ratio / Reference manifest（Images i + Videos v + Audio a = total t ≤ 30）/ 每个 `@` 素材的参考角色
+1. **一句话说明**：模型编码（`muse-video-2.0` / `muse-video-2.0-edit` / `muse-video-2.0-extend` / `muse（按秒计费）` / `muse（按条计费）`）/ 模式 / 平台 / 品类档位（T1–T5）/ 画幅 / 时长 / 语言
+2. **Muse Video 2.0 Generation Lock + Reference Manifest**：Model / API model / Mode / Output resolution: 720p (fixed) / Duration / Aspect ratio / Prompt limit: 10000 characters max / Reference manifest（Images i + Videos v + Audio a = total t ≤ 30）/ 每个 `@` 素材的参考角色
 3. **Listing 规格核对表（美区必填）**：listing_title / sku_variant / Product form factor / Presenter height / listed_dimensions / listed_pack_count / listed_material / listed_color / listed_accessories / 换算比例 / 是否待核对
 4. **重力 + 合规 + 一致性锁表**：支撑方式 + 接触证据 + 深度层序 + 尺度基准 + 数量 + 成人主导 + 儿童约束 + 透视方案 + 产品不变量 + 人物身份证 + 运镜方案
 5. **可直接复制的提示词正文**（代码块；美区必须含头部 Compliance Lock、`[Community & Ad Integrity Lock]`、`[Listing Spec Lock]`、尾部三段声明；Muse2 还必须含 `[Muse Video 2.0 Generation Lock]` 和 `[Reference Manifest — MUSE2]`（多素材模式）；全部必须含重力四锁）
@@ -209,15 +219,15 @@ description: |
 
 ## 工作流
 
-1. **模型路由（第一步）**：用户未指定或说 Muse Video 2.0 → 走 Muse 2.0（720P / 1–60s / 三模式 / ≤30 素材）；明确说 Muse Video 1.0 → 旧版兼容（约 10s / 仅图片参考 / 不支持音频输入）。
-2. **模式路由（Muse 2.0）**：文生视频 / 首帧图生视频 / 多素材参考；确定 `@Image/@Video/@Audio` 角色与计数；多素材合计 ≤30。
+1. **模型路由（第一步）**：未指定 / Muse Video 2.0 → `muse-video-2.0`（720p / 1–60s / 三模式 / 20图+5视频+5音频合计 ≤30 / ≤10000 字符）；编辑 → `muse-video-2.0-edit`（4–30s，原视频 `videos[0]`）；续写 → `muse-video-2.0-extend`（4–30s 新增片段）；旧版 → `muse（按秒计费）`（10/20/30/40s，≤4图）或 `muse（按条计费）`（10s，图片/视频/音频各≤10但合计≤10）。
+2. **模式路由（Muse 2.0）**：文生视频 / 首帧图生视频 / 多素材参考 / Video-Edit / Video-Extend；确定 `@图片/@视频/@音频` 角色与计数；首帧放 `images` 并在 prompt 明确 `@图片1 作为首帧`；素材合计 ≤30 且分项不超限。
 3. **Listing 规格读取（美区）**：从用户挂车 Listing 提取标题/SKU/Product form factor/Presenter height/真实尺寸/件数/材质/颜色/配件；缺失标注待核对，禁止编造。
 4. **比例真值换算**：用 Listing 尺寸 ÷ 成人/参照物真实尺寸，得出允许的定性锚点；Listing 未知则中性无参照构图（美区缺尺寸按硬错误拦截）。
 5. **社区/广告合规预检**：确认无社区准则违规（暴力/仇恨/性暗示/危险/未成年人不当使用/隐私/未授权商标或名人）；确认无广告误导性内容（假前后对比、保证/永久/无副作用/瞬间见效、假评论/假背书/假稀缺/假倒计时）。
 6. **看图识品**：提取产品几何、装配密度、支撑方式、T1–T5 档位，判定最易误判的通用先验。
 7. **平台路由**：美区套用 2026-12 合规 + 尺寸真实性 + 社区准则/广告政策；抖音套用新广告法规则。
-8. **装配 5L 模板 + Model Lock + Listing Spec Lock + Reference Manifest**：帧基（720P + 时长）+ 主体锁（产品不变量 + 重力四锁 + 成人主导 + 透视锁 + 数量锁 + 2D 平面锁）+ 场域 + 演进（按 1–60s 分配节拍）+ 闸门。
-9. **过 47 项交付闸门 + 运行脚本**：`bin/validate_ecommerce_prompt.py --market us --model auto|muse2|muse1`（Listing 规格/比例锚点/透视/数量/重力/社区准则/广告政策/形态因子/防超大 + Muse2 模型锁/时长/720P/参考素材数扫描，任一硬错误禁止交付）。
+8. **装配 5L 模板 + Model Lock + Listing Spec Lock + Reference Manifest**：帧基（720p + 时长）+ 主体锁（产品不变量 + 重力四锁 + 成人主导 + 透视锁 + 数量锁 + 2D 平面锁）+ 场域 + 演进（按 1–60s 分配节拍）+ 闸门。
+9. **过 47 项交付闸门 + 运行脚本**：`bin/validate_ecommerce_prompt.py --market us --model auto|muse2|muse1`（Listing 规格/比例锚点/透视/数量/重力/社区准则/广告政策/形态因子/防超大 + Muse2 模型锁/时长/720p/10000字符/参考素材数扫描，任一硬错误禁止交付）。
 10. **交付后画后复测**：首帧像素高度比例与 Listing 误差 ≤ ±10%；不合格重生成。
 
 ---
@@ -238,7 +248,8 @@ description: |
 | 人物一致性写法 | `references/consistency.md` |
 | 能力边界 → 写法要求 | `references/model-notes.md` |
 | 实测案例库 | `references/cases/INDEX.md` |
-| 确定性校验脚本（尺寸/透视/重力/美区合规扫描） | `bin/validate_ecommerce_prompt.py` |
+| 确定性校验脚本（尺寸/透视/重力/美区合规/Muse2 参数/10000字符扫描） | `bin/validate_ecommerce_prompt.py` |
+| KK API Muse / Muse Video 2.0 实际参数核对表 | `references/kkone-muse-video-api.md` |
 
 ---
 
@@ -247,22 +258,22 @@ description: |
 **Muse Video 2.0 · 多素材参考（美区）**
 ```
 用 muse-video-prompt-skill 写 Muse Video 2.0 美区带货提示词
-模式：多素材参考（@Image1 产品主图、@Image2 细节图、@Video1 运镜参考、@Audio1 成人女声音色参考，共 4 个素材）
+模式：多素材参考（@图片1 产品主图、@图片2 细节图、@视频1 运镜参考、@音频1 成人女声音色参考，共 4 个素材）
 Listing 规格：（贴商品标题、SKU、Product form factor、Presenter height、尺寸、件数、材质、颜色、配件）
 时长：30 秒
 画幅：9:16
 人设：35 岁美国妈妈，客厅
-要求：固定 720P，走美区 2026-12 合规 + 尺寸真实性 + 形态因子 + 重力锚定
+要求：固定 720p，走美区 2026-12 合规 + 尺寸真实性 + 形态因子 + 重力锚定
 ```
 
 **Muse Video 2.0 · 首帧图生视频**
 ```
 用 muse-video-prompt-skill 写 Muse Video 2.0 首帧图生视频提示词
-首帧：@Image1（上传第一帧成品图）
+首帧：@图片1（上传到 images，作为第一帧成品图）
 Listing 规格：（贴 Listing 信息）
 时长：10 秒
 画幅：9:16
-要求：固定 720P，从首帧自然延续，保持产品 1:1 一致
+要求：固定 720p，从首帧自然延续，保持产品 1:1 一致
 ```
 
 **Muse Video 1.0 兼容**

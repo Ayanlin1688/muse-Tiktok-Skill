@@ -4,7 +4,7 @@
 > 覆盖 TikTok Shop 美区 + 中国抖音电商双平台 · 全类目通用 · 只产提示词
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-19.0.0-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-20.0.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/Muse-Video-orange">
   <img alt="market" src="https://img.shields.io/badge/TikTok%20US%20%2B%20Douyin-green">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-lightgrey">
@@ -28,7 +28,7 @@
 
 **它不生成视频，不剪辑，不负责后期。** 生成交给你自己的工具，它只负责把提示词写到能用。
 
-**Muse Video 2.0 新增支持：** 文生视频 / 首帧图生视频 / 多素材参考（图片+视频+音频合计最多 30 个）；输出固定 720P；单条时长 1–60 秒可选。Muse Video 1.0 兼容模式继续保留。
+**Muse Video 2.0 / KK API 支持：** 文生视频 / 首帧图生视频 / 多素材参考 / 视频编辑 / 视频续写；固定 720p；标准生成 1–60 秒（默认 5），编辑/续写 4–30 秒；图片 ≤20、视频 ≤5、音频 ≤5，合计 ≤30；prompt ≤10000 字符；同时兼容 `muse（按秒计费）`（10/20/30/40s，≤4 图）与 `muse（按条计费）`（固定 10s，素材合计 ≤10）。
 
 ---
 
@@ -210,7 +210,8 @@ muse-video-prompt-skill/
 │   ├── model-notes.md                    # 能力边界 → 写法要求
 │   ├── stitch-workflow.md                # 多段拆段指南
 │   ├── integration.md                    # 与上下游工具衔接
-│   ├── muse-video-2.md                   # ★ Muse Video 2.0 三模式 + 720P + 1–60s + 参考素材 ≤30
+│   ├── muse-video-2.md                   # ★ Muse Video 2.0 三模式 + edit/extend + 720p + 10000字符
+│   ├── kkone-muse-video-api.md           # ★ KK API Muse / Muse Video 2.0 实际参数与 10000 字符限制
 │   └── cases/                            # 实测病理复盘库
 │       ├── INDEX.md
 │       ├── cases-2026-11-07.md
@@ -280,7 +281,7 @@ A：不用。按 T1–T5 判定档位，套对应交互语法即可。
 
 ## 版本
 
-当前版本 **v19.0.0-muse-video-2**，完整演进见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本 **v20.0.0-kkone-muse-params**，完整演进见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 

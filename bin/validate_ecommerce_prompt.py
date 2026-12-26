@@ -211,6 +211,7 @@ FLAT_TITLE_MARKERS = [
 MUSE2_MODEL_MARKERS = [
     r"\bMuse\s*Video\s*2(?:\.0)?\b",
     r"\bMuse\s*视频\s*2(?:\.0)?\b",
+    r"\bmuse-video-2\.0(?:-edit|-extend)?\b",
 ]
 
 MUSE2_GEN_LOCK_MARKERS = [
@@ -795,7 +796,9 @@ def scan_us_compliance(text: str, pos_part: str):
 
     # ---- 语种隔离
     body_no_bracket = re.sub(r"\[[^\]]+\]", "", whole)
-    cn_hits = re.findall(r"[\u4e00-\u9fff]+", body_no_bracket)
+    # 官方素材引用标签（@图片N/@视频N/@音频N）属于接口占位符，不算正文中文
+    body_for_lang = re.sub(r"@(?:图片|视频|音频)\d+", "", body_no_bracket)
+    cn_hits = re.findall(r"[\u4e00-\u9fff]+", body_for_lang)
     if cn_hits:
         errors.append(
             f"[美区语种隔离违规] 英文提示词正文含中文: {' / '.join(cn_hits[:5])}"
@@ -893,7 +896,7 @@ def get_muse2_block(text: str) -> str:
 
 
 def scan_muse_video(text: str, model_mode: str = "auto"):
-    """Muse Video 2.0：模式 / 720P / 1–60s / 参考素材 ≤30 校验。"""
+    """Muse Video 2.0：模式 / 720p / 时长 / 参考素材 / 10000 字符校验。"""
     errors = []
     warnings = []
     has_model = any_match(MUSE2_MODEL_MARKERS, text)
@@ -910,16 +913,36 @@ def scan_muse_video(text: str, model_mode: str = "auto"):
 
     if not any_match(MUSE2_GEN_LOCK_MARKERS, text):
         errors.append(
-            "[Muse Video 2.0 Generation Lock 缺失] Muse2 提示词必须包含 [Muse Video 2.0 Generation Lock]：Model / Mode / 720P / Duration 1–60s / Reference manifest"
+            "[Muse Video 2.0 Generation Lock 缺失] Muse2 提示词必须包含 [Muse Video 2.0 Generation Lock]：Model / API model / Mode / 720p / Duration / Reference manifest"
         )
         return errors, warnings
 
     block = get_muse2_block(text)
 
+    # 提示词字符上限（Muse2 三款均适用）
+    if len(text) > 10000:
+        errors.append(
+            f"[提示词超长] Muse Video 2.0 prompt 最多 10000 字符，当前 {len(text)} 字符；请压缩冗余描述并保留合规锁"
+        )
+
     # Model
     model_m = re.search(r"^\s*Model\s*:\s*(.+)$", block, re.MULTILINE)
     if not model_m or not re.search(r"Muse\s*Video\s*2(?:\.0)?", model_m.group(1), re.IGNORECASE):
         errors.append("[Muse2 模型字段错误] Generation Lock 必须写 Model: Muse Video 2.0")
+
+    # API model
+    api_m = re.search(r"^\s*API\s+model\s*:\s*(.+)$", block, re.MULTILINE | re.IGNORECASE)
+    api_model = api_m.group(1).strip().split()[0] if api_m else ""
+    allowed_api = {"muse-video-2.0", "muse-video-2.0-edit", "muse-video-2.0-extend"}
+    if not api_model:
+        warnings.append(
+            "[Muse2 API model 缺失] 建议在 Generation Lock 写 API model: muse-video-2.0（编辑 -edit / 续写 -extend）"
+        )
+        api_model = "muse-video-2.0"
+    elif api_model not in allowed_api:
+        errors.append(
+            f"[Muse2 API model 错误] 需为 muse-video-2.0 / muse-video-2.0-edit / muse-video-2.0-extend，当前 `{api_model}`"
+        )
 
     # Mode
     mode_m = re.search(r"^\s*Mode\s*:\s*(.+)$", block, re.MULTILINE)
@@ -933,39 +956,53 @@ def scan_muse_video(text: str, model_mode: str = "auto"):
             mode = "first"
         elif "multi reference" in mode_key or "多素材" in mode_key:
             mode = "multi"
+        elif "video edit" in mode_key or "视频编辑" in mode_key:
+            mode = "edit"
+        elif "video extend" in mode_key or "视频续写" in mode_key:
+            mode = "extend"
     if not mode:
         errors.append(
-            "[Muse2 Mode 错误] Mode 只能是 Text-to-Video / First-Frame Image-to-Video / Multi-Reference"
+            "[Muse2 Mode 错误] Mode 只能是 Text-to-Video / First-Frame Image-to-Video / Multi-Reference / Video-Edit / Video-Extend"
         )
 
-    # 720P fixed
+    # 720p fixed
     res_m = re.search(r"^\s*Output\s+resolution\s*:\s*(.+)$", block, re.MULTILINE)
     if not res_m:
-        errors.append("[Muse2 分辨率缺失] Generation Lock 必须写 Output resolution: 720P (fixed)")
+        errors.append("[Muse2 分辨率缺失] Generation Lock 必须写 Output resolution: 720p (fixed)")
     else:
         res_val = res_m.group(1)
         if not re.search(r"\b720\s*P\b", res_val, re.IGNORECASE):
             errors.append(
-                f"[Muse2 分辨率错误] Muse Video 2.0 固定 720P 输出，当前写 `{res_val.strip()}`"
+                f"[Muse2 分辨率错误] Muse Video 2.0 固定 720p 输出，当前写 `{res_val.strip()}`"
             )
         elif re.search(r"\b(?:1080|1440|2160|4320)\s*P\b|\b(?:4K|8K)\b", res_val, re.IGNORECASE):
             errors.append(
                 f"[Muse2 分辨率错误] 不得在 Muse2 输出锁中混写更高分辨率：`{res_val.strip()}`"
             )
 
-    # Duration 1–60
+    # Mode / API model 对应关系
+    if api_model == "muse-video-2.0-edit" and mode != "edit":
+        errors.append("[Muse2 模式冲突] API model muse-video-2.0-edit 对应 Mode: Video-Edit")
+    if api_model == "muse-video-2.0-extend" and mode != "extend":
+        errors.append("[Muse2 模式冲突] API model muse-video-2.0-extend 对应 Mode: Video-Extend")
+    if api_model == "muse-video-2.0" and mode in ("edit", "extend"):
+        errors.append("[Muse2 模式冲突] Video-Edit / Video-Extend 必须分别使用 muse-video-2.0-edit / muse-video-2.0-extend")
+
+    # Duration
     dur_m = re.search(
         r"^\s*Duration\s*:\s*(\d+(?:\.\d+)?)\s*(?:s|sec|secs|seconds?|秒)(?![a-zA-Z])",
         block,
         re.MULTILINE | re.IGNORECASE,
     )
     if not dur_m:
-        errors.append("[Muse2 时长缺失] Generation Lock 必须写 Duration: N seconds (1–60 seconds)")
+        errors.append("[Muse2 时长缺失] Generation Lock 必须写 Duration: N seconds")
     else:
         duration = float(dur_m.group(1))
-        if duration < 1 or duration > 60:
+        is_edit_extend = api_model in ("muse-video-2.0-edit", "muse-video-2.0-extend") or mode in ("edit", "extend")
+        min_d, max_d = (4, 30) if is_edit_extend else (1, 60)
+        if duration < min_d or duration > max_d:
             errors.append(
-                f"[Muse2 时长错误] Muse Video 2.0 单条 1–60 秒，当前写 {duration:g} 秒；超过 60 秒必须拆段"
+                f"[Muse2 时长错误] {api_model} 允许 {min_d}–{max_d} 秒整数，当前写 {duration:g} 秒"
             )
 
     # Reference manifest
@@ -997,33 +1034,43 @@ def scan_muse_video(text: str, model_mode: str = "auto"):
                 errors.append(
                     f"[Muse2 参考素材超限] 图片+视频+音频合计最多 30 个，当前 total {total} / 上限写 {limit}"
                 )
+            if i > 20:
+                errors.append(f"[Muse2 参考图片超限] 最多 20 张，当前 {i}")
+            if v > 5:
+                errors.append(f"[Muse2 参考视频超限] 最多 5 段，当前 {v}")
+            if a > 5:
+                errors.append(f"[Muse2 参考音频超限] 最多 5 个，当前 {a}")
 
     # 实际 @ 引用与 manifest 对齐
     actual = {"image": set(), "video": set(), "audio": set()}
-    for typ, num in re.findall(r"@(Image|Video|Audio)(\d+)", text, re.IGNORECASE):
-        key = typ.lower()
+    for typ, num in re.findall(r"@(Image|Video|Audio|图片|视频|音频)(\d+)", text, re.IGNORECASE):
+        key = {"image": "image", "video": "video", "audio": "audio",
+               "图片": "image", "视频": "video", "音频": "audio"}.get(typ.lower() if typ.isascii() else typ)
         if key in actual:
             actual[key].add(int(num))
     actual_counts = (len(actual["image"]), len(actual["video"]), len(actual["audio"]))
     if ref_m and i is not None and actual_counts != (i, v, a):
         errors.append(
             f"[Muse2 参考素材引用不符] manifest 声明 Images {i} / Videos {v} / Audio {a}，"
-            f"文本实际引用 @Image {actual_counts[0]} / @Video {actual_counts[1]} / @Audio {actual_counts[2]}"
+            f"文本实际引用 @图片 {actual_counts[0]} / @视频 {actual_counts[1]} / @音频 {actual_counts[2]}"
         )
 
     if mode == "text":
         if (total or 0) != 0 or any(actual_counts):
-            errors.append("[Muse2 模式错误] Text-to-Video 不应声明或引用任何 @Image/@Video/@Audio 参考素材")
+            errors.append("[Muse2 模式错误] Text-to-Video 不应声明或引用任何 @图片/@视频/@音频 参考素材")
     elif mode == "first":
-        if (i or 0) < 1 or "@Image1" not in text:
-            errors.append("[Muse2 首帧模式错误] First-Frame Image-to-Video 必须有 @Image1 作为第一帧")
+        if (i or 0) < 1 or not ("@图片1" in text or "@Image1" in text):
+            errors.append("[Muse2 首帧模式错误] First-Frame Image-to-Video 必须有 @图片1 作为第一帧（首帧放 images）")
         if not any_match(MUSE2_FIRST_FRAME_LOCK_MARKERS, text):
-            errors.append("[Muse2 首帧锁缺失] First-Frame 模式必须写 First-Frame Lock: @Image1 is the exact first frame ...")
+            errors.append("[Muse2 首帧锁缺失] First-Frame 模式必须写 First-Frame Lock: @图片1 is the exact first frame ...")
     elif mode == "multi":
         if not any_match(MUSE2_REFERENCE_MANIFEST_MARKERS, text):
             errors.append("[Muse2 Reference Manifest 缺失] Multi-Reference 必须写 [Reference Manifest — MUSE2] 并逐项声明 @ 素材角色")
         if (total or 0) < 1:
             errors.append("[Muse2 多素材模式错误] Multi-Reference 至少需要 1 个参考素材")
+    elif mode in ("edit", "extend"):
+        if (v or 0) < 1 or not ("@视频1" in text or "@Video1" in text):
+            errors.append("[Muse2 编辑/续写错误] 原视频必须放 videos[0]，提示词用 @视频1 指代")
 
     return errors, warnings
 

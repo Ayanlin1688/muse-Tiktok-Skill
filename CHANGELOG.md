@@ -4,6 +4,48 @@
 
 ---
 
+## v20.0.0-kkone-muse-params · 2026-12-26
+
+**按 KK API 配置文档核对 Muse / Muse Video 2.0 参数 + 10000 字符提示词上限 + 模板压缩**
+
+**核对来源**：`https://docs.kkone.vip/docs.html#muse-videos` 与 `GET https://docs.kkone.vip/api/models`（2026-12-26 抓取；能力资料更新于 2026-12-24）。
+
+### 关键修正/补充
+- `muse-video-2.0`：固定 720p；`duration` **1–60 秒整数，默认 5 秒，步长 1 秒**；6 种比例（新增官方 16:9/9:16/1:1/4:3/3:4/21:9）；图片 ≤20、视频 ≤5、音频 ≤5，**合计 ≤30**；单个参考素材 **≤40 MiB**、公网 URL；**prompt 最多 10000 字符**。
+- `muse-video-2.0-edit`：必须原视频放 `videos[0]`；duration 为编辑后成片秒数 **4–30，默认 4**；prompt ≤10000 字符。
+- `muse-video-2.0-extend`：必须原视频放 `videos[0]`；duration 为新增片段秒数 **4–30，默认 4**；prompt ≤10000 字符。
+- 旧版两个 `muse` 不是同一参数集：
+  - `muse（按秒计费）`（上游 `muse-2`）：**仅 10/20/30/40 秒**；最多 **4 张图片**，0 视频/0 音频；5 种比例（无 21:9）；文档未注明 prompt 上限。
+  - `muse（按条计费）`（上游 `muse`）：**固定 10 秒**；图片/视频/音频各 ≤10，但**合计 ≤10**；5 种比例（无 21:9）；文档未注明 prompt 上限。
+- 官方引用标签为 `@图片1`、`@视频1`、`@音频1`（按各自数组顺序）；首帧放 `images` 并在 prompt 明确 `@图片1 作为首帧`；编辑/续写原视频放 `videos[0]` 并用 `@视频1` 指代。
+- 计费快照（仅记录）：Muse2 三款 `$0.7/秒`；`muse（按秒计费）` `$1.2/秒`；`muse（按条计费）` `$10/次`。以站点价格接口为准。
+
+### 文件更新
+- 新增 `references/kkone-muse-video-api.md`：完整模型参数表、字段规则、引用标签、旧版差异、计费快照。
+- `references/muse-video-2.md`：更新模型路由、Generation Lock（新增 `API model`、`Prompt limit`、6 比例）、4.4 编辑/续写、旧版差异。
+- `SKILL.md` 升级 **v20.0.0-kkone-muse-params**：模型路由改为真实提交编码；新增 edit/extend/旧版路由；rule 29/30 更新为 720p、10000 字符、分项素材上限、官方引用标签。
+- `references/model-notes.md` 重写 v20：Muse2 三款 + 旧版 muse 两套参数集 + 10000 字符预算。
+- `references/prompt-template.md`：Muse2 装配块更新（API model / 10000 字符 / 21:9 / edit/extend）；**美区通用模板从 10275 字符压缩到约 7549 字符**，为 Muse2 锁和 Reference Manifest 留出预算。
+- `references/ecommerce-universal-engine.md` 协议 12 更新为官方参数；`personal-defaults.md` / `integration.md` 同步。
+- `bin/validate_ecommerce_prompt.py` 升级 v20：
+  - 自动识别 `muse-video-2.0` / `-edit` / `-extend`；
+  - 校验 `API model`、Mode、720p、duration（标准 1–60，edit/extend 4–30）、`Images ≤20 / Videos ≤5 / Audio ≤5 / total ≤30`；
+  - **校验 prompt 总长度 ≤10000 字符**；
+  - 支持官方 `@图片/@视频/@音频` 引用并允许它们出现在英文美区提示词中（不算语种污染），同时兼容旧 `@Image/@Video/@Audio`；
+  - 校验首帧 `@图片1` + `First-Frame Lock`、编辑/续写 `@视频1` + `videos[0]` 说明。
+
+### 测试结果
+- 由 v20 紧凑模板生成的 Muse2 多素材样例（2 图 + 1 视频 + 1 音频 = 4/30，10s，720p）：**7687 字符，0 错误**；
+- Muse2 edit（8s）/ extend（6s）样例：**0 错误**；
+- Prompt 长度 11688 字符：**拦截 [提示词超长]**；
+- Duration 61s：**拦截**；
+- Output resolution 1080P：**拦截**；
+- Reference total 31/30：**拦截**；
+- 首帧缺 First-Frame Lock / 多素材缺 Reference Manifest：**拦截**；
+- 旧 v18 样例（无 Muse2 声明）仍通过。
+
+---
+
 ## v19.0.0-muse-video-2 · 2026-12-26
 
 **新增 Muse Video 2.0 模型支持（保留 Muse Video 1.0 兼容）**

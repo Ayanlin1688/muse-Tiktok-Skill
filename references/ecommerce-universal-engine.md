@@ -14,7 +14,7 @@
   当用户上传 2–4 张图片（如 Image 1 为成品全景，Image 2 为散装零件图，Image 3 为说明书充气嘴），多模态模型的 Vision-Encoder 会将所有图片的特征平均混合。模型不知道“哪张是最终形态”，会误把散装零件（如未组装的中空圆环气球、拆散的螺丝卡扣）直接当成主体，画成叠放的游泳圈或畸形怪胎！
 - **写死规则**：
   1. **主从绝对法定层级**：提示词首行必须硬性声明：
-     `[Multi-Image Hierarchy Lock (2-4 Images): @Image1 defines 100% of the overall assembled 3D geometry, external volume, and canonical silhouette. @Image2-@Image4 provide secondary surface print, color sheen, and accessory details only. The model must STRICTLY IGNORE any disassembled components, hollow rings, loose tubes, or tool close-ups present in @Image2-@Image4, and NEVER render individual unassembled parts or donut rings. The product is rendered SOLELY as the fully assembled, fully inflated, complete finished product matching @Image1.]`
+     `[Multi-Image Hierarchy Lock (2-4 Images): @图片1 defines 100% of the overall assembled 3D geometry, external volume, and canonical silhouette. @图片2-@图片4 provide secondary surface print, color sheen, and accessory details only. The model must STRICTLY IGNORE any disassembled components, hollow rings, loose tubes, or tool close-ups present in @图片2-@图片4, and NEVER render individual unassembled parts or donut rings. The product is rendered SOLELY as the fully assembled, fully inflated, complete finished product matching @图片1.]`
   2. **终态容积连续性（Solid Finished Volume）**：组装件或充气件必须统一定义为实心连贯整体，绝不出现任何散装零件特征。
 
 ---
@@ -28,12 +28,12 @@
      - **V-Hero（45° 主视侧景）**：机位位于产品 45° 侧前方、与产品中段或人眼平视齐平，完整展现产品的正面发光面/标签面与真实比例；
      - **V-Orbit（平视慢摇弧形运镜）**：保持与产品中段/人物平视高度，缓慢弧形平移，展现产品真实轮廓；**禁止低角度仰拍/俯拍夸大**；
      - **V-Slide（平行滑移）**：镜头沿产品平面方向缓慢平移或轻微后拉，保持产品与参照物的相对像素比例不变；**禁止推近变焦放大产品**。
-3. **单镜头单向平滑移动（Single Smooth Vector）**：Muse Video 1.0 的 10 秒单段内只允许一个方向的平滑运镜；Muse Video 2.0 的 1–60 秒单条仍只允许一个主要运动方向，严禁 3 秒内来回晃动或突然切镜。
+3. **单镜头单向平滑移动（Single Smooth Vector）**：旧版 `muse（按秒计费）` 的 10/20/30/40 秒或 `muse（按条计费）` 的 10 秒单段内只允许一个方向的平滑运镜；Muse Video 2.0 的 1–60 秒单条仍只允许一个主要运动方向，严禁 3 秒内来回晃动或突然切镜。
 
 ---
 
 ### 协议 2：剧情节奏与张力架构（Narrative Pacing & Tension Flow）★★★ 告别干瘪摆拍
-为了让电商带货视频兼具爆款吸引力与高级质感，每一段必须具备明确的剧情动作流（Muse Video 1.0 按 10 秒；Muse Video 2.0 按用户指定 1–60 秒缩放）：
+为了让电商带货视频兼具爆款吸引力与高级质感，每一段必须具备明确的剧情动作流（旧版 `muse` 按 10/20/30/40 或固定 10 秒；Muse Video 2.0 按用户指定 1–60 秒缩放）：
 - **0–3s 黄金钩子（Hook Beat）**：
   - 拒绝空镜头！0.0s 开场人物已经在特定场景中执行核心动作（手持产品展示、小孩兴奋跑向圣诞树、汽修工弯腰检修）；
   - 0.0s 真实环境底噪即刻同步，第一秒开口说大白话痛点（“还在为挑礼物发愁？” / “今年不买掉叶子的真树”）。
@@ -49,7 +49,7 @@
 - **镜头对剪逻辑（Match Cut）**：
   - Part 1 结尾如果是人物侧面中景，Part 2 开头必须顺滑接续为同一人物的 45° 主动视角或特写推进，保持运动轴线连贯；
 - **全状态继承语句（Part 2 / Part 3 必填）**：
-  `[Segment Continuity: This is Part 2 continuing directly from Part 1. The product, character, wardrobe, and scene remain 100% physically identical to Part 1, strictly inheriting the exact same physical unit of @Image1. ZERO re-sampling, ZERO model changes across cuts.]`
+  `[Segment Continuity: This is Part 2 continuing directly from Part 1. The product, character, wardrobe, and scene remain 100% physically identical to Part 1, strictly inheriting the exact same physical unit of @图片1. ZERO re-sampling, ZERO model changes across cuts.]`
 - **L2 主体锁整段逐字原样复用**，确保拼接点前后产品与人物 100% 同一人、同一物。
 
 ---
@@ -57,7 +57,7 @@
 ### 协议 4：双锁一致性契约（Character & Product Contract）
 
 #### 4.1 产品物理不变量（Product Invariants）：
-必须从主参考图 `@Image1` 提取 5 项写死：
+必须从主参考图 `@图片1` 提取 5 项写死：
 1. `材质与高光透光`：如金属光泽祖母绿铝箔（glossy metallic emerald-green foil）/ 磨砂工程塑料 / 琥珀色厚玻璃。
 2. `3D 宏观几何外廓`：实心饱满圆锥体 / 10:1 纤细笔直长杆 / 刚性瓶身。
 3. `色彩分区与连续性`：主色与辅色边界清晰，主功能面（如黄色发光条/绿色叶片）连续不被截断。
@@ -251,25 +251,28 @@ Exactly the listed pack count of the single linked SKU exists in the room — fo
 ### 协议 12：Muse Video 2.0 模型能力与多素材参考锁（2026-12-26 新增）
 
 #### 12A. 模型路由
-- 默认路由 **Muse Video 2.0**；用户明确说 `Muse Video 1.0` 走旧版兼容（约 10 秒、仅图片参考、音频输入不支持）。
-- Muse Video 2.0 单条 **1–60 秒**、固定 **720P**；支持文生视频、首帧图生视频、多素材参考。
+- 默认路由 `muse-video-2.0`；编辑 `muse-video-2.0-edit`；续写 `muse-video-2.0-extend`；旧版 `muse（按秒计费）`（10/20/30/40s、≤4 图、无视频/音频）或 `muse（按条计费）`（固定 10s、三类素材合计 ≤10）。
+- Muse Video 2.0 标准单条 **1–60 秒整数（默认 5）**、固定 **720p**；支持文生视频、首帧图生视频、多素材参考；prompt **≤10000 字符**。
 
 #### 12B. Generation Lock
 必须写：
 ```text
 [Muse Video 2.0 Generation Lock]
 Model: Muse Video 2.0
-Mode: {Text-to-Video | First-Frame Image-to-Video | Multi-Reference}
-Output resolution: 720P (fixed)
-Duration: {N} seconds (1–60 seconds)
-Aspect ratio: {9:16 | 16:9 | 1:1}
+API model: {muse-video-2.0 | muse-video-2.0-edit | muse-video-2.0-extend}
+Mode: {Text-to-Video | First-Frame Image-to-Video | Multi-Reference | Video-Edit | Video-Extend}
+Output resolution: 720p (fixed)
+Duration: {N} seconds (standard 1–60; edit/extend 4–30)
+Aspect ratio: {16:9 | 9:16 | 1:1 | 4:3 | 3:4 | 21:9}
+Prompt limit: 10000 characters max
 Reference manifest: Images {i} / Videos {v} / Audio {a} = total {t} / 30
 ```
 
 #### 12C. 三模式
 - **Text-to-Video**：无参考素材；文字写全产品/人物/场景/动作/镜头/光线；产品一致性弱于参考模式。
-- **First-Frame Image-to-Video**：`@Image1` 固定为 exact first frame；写 `First-Frame Lock`，后续运动从首帧自然延续，禁止重设首帧。
-- **Multi-Reference**：图片、视频、音频合计 **≤30 个**；必须写 `[Reference Manifest — MUSE2]`，`@Image1` 产品身份第一基准，`@Video` 只参考运镜/动作/节奏/场景气质，`@Audio` 只参考音色/节奏/配乐/环境声；不得用参考视频里的其他商品替换目标产品。
+- **First-Frame Image-to-Video**：图片放 `images`，`@图片1` 固定为 exact first frame；写 `First-Frame Lock`，后续运动从首帧自然延续。
+- **Multi-Reference**：图片 ≤20、视频 ≤5、音频 ≤5，合计 **≤30**；必须写 `[Reference Manifest — MUSE2]`；官方引用 `@图片1/@视频1/@音频1`；`@图片1` 产品身份第一基准，`@视频` 只参考运镜/动作/节奏/场景气质，`@音频` 只参考音色/节奏/配乐/环境声；不得用参考视频里的其他商品替换目标产品。
+- **Video-Edit / Video-Extend**：原视频必须放 `videos[0]`；edit 的 duration 是成片秒数，extend 的 duration 是新增片段秒数（4–30，默认 4）。
 
 #### 12D. 时长节拍
-1–5s / 6–15s / 16–30s / 31–60s 按比例分配钩子、单一受控实证、生活化收束；>60s 拆多条；时长变长不增加 Tier 3 高危连续拆装。
+1–5s / 6–15s / 16–30s / 31–60s 按比例分配钩子、单一受控实证、生活化收束；标准 >60s 拆多条；时长变长不增加 Tier 3 高危连续拆装；旧版 `muse` 按各自离散/固定时长执行。

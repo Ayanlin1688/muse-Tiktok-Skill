@@ -45,6 +45,7 @@ Reference manifest: Images {i} / Videos {v} / Audio {a} = total {t} / 30
 | 31–60s | 0–3s 钩子 / 3–15s 场景与产品 / 15–45s 多个受控实证节拍 / 45–60s 收束；每 5–8s 只做一个主要动作 |
 
 > Muse2 标准单条 >60s 必须拆多条；edit/extend 4–30s；旧版 `muse（按秒计费）` 仅 10/20/30/40s，`muse（按条计费）` 固定 10s。
+> Muse Video 2.0 API `duration` 未指定时默认 **5 秒**（不是 10 秒）；下方 10s 拍节是通用示例，生成时按用户指定的 N 秒缩放，并在 Generation Lock 明确写出 `Duration`。
 
 ---
 

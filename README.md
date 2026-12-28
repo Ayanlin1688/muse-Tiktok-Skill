@@ -1,8 +1,9 @@
 <h1 align="center">Muse Video Prompt Skill</h1>
 
 <p align="center">
-  <b>做电商带货视频，先把最容易亏钱的坑堵掉。</b><br/>
-  <sub>抖音 + TikTok 美区双平台提示词 Skill · 平台规则/广告法合规 · Listing 尺寸与形态锁 · 普通话/方言真人化口播 · 确定性校验脚本</sub><br/>
+  <b>电商带货提示词开源 Skill｜产品图 + Listing → 抖音 / TikTok Shop 带货视频提示词</b><br/>
+  <sub>做电商带货视频，先把最容易亏钱的坑堵掉。</sub><br/>
+  <sub>TikTok Shop 美区 · 抖音电商 · 跨境电商 · 短视频运营 · AI 视频提示词 · 普通话/方言真人化口播 · 确定性校验脚本</sub><br/>
   <sub>把「产品图 + Listing + 一句话需求」变成可直接粘贴的提示词；只产提示词，不生成视频。</sub>
 </p>
 

@@ -377,10 +377,10 @@ A：提示词层已把可机检的 Listing、形态、比例、社区准则、�
 扫码添加微信，交流 Muse 提示词写法与电商带货视频落地经验；添加时建议备注「Muse」。
 
 <p align="center">
-  <img src="assets/reward-qr.jpg" width="260" alt="赞赏码">
+  <img src="assets/reward-qr-2026.jpg" width="260" alt="赞赏码：点赞支持的人都发财">
 </p>
 
-<p align="center"><i>「祝福的人都发财！」</i></p>
+<p align="center"><i>「点赞支持的人都发财！！」</i></p>
 
 - 本项目完全免费开源，所有功能、文档、脚本均可自由使用
 - 赞赏完全自愿，不构成付费服务或购买关系

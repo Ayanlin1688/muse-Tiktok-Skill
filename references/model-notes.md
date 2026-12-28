@@ -1,4 +1,4 @@
-# 模型能力边界 → 写法影响（v20.0 · KK API Muse / Muse Video 2.0）
+# 模型能力边界 → 写法影响（v21.0 · 含抖音电商/普通话与方言口播边界）
 
 > 参数来源：KK API 配置文档 https://docs.kkone.vip/docs.html#muse-videos 与 `GET https://docs.kkone.vip/api/models`（2026-12-26 抓取，能力资料更新于 2026-12-24）。
 > 本 skill 只产提示词，不调用生成接口；文中价格/参数为文档快照，提交前以站点为准。

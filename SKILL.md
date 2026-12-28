@@ -1,11 +1,11 @@
 ---
 name: muse-video-prompt-skill
-version: 20.0.0-kkone-muse-params
+version: 21.0.0-douyin-commerce-dialect
 author: Ayanlin1688
 source: https://github.com/Ayanlin1688/muse-Tiktok-Skill
 license: MIT (attribution required — retain copyright notice and source)
 description: |
-  Muse 内置视频（Muse Video）全类目电商带货提示词工厂 · v20.0 按 KK API 文档核对 Muse / Muse Video 2.0 参数：muse-video-2.0 / -edit / -extend；旧版 muse（按秒计费/按条计费）；固定 720p；Muse2 1–60 秒、10000 字符、图片≤20/视频≤5/音频≤5 合计≤30；保留美区大小/形态/社区/广告合规 + 重力锚定。
+  Muse 内置视频（Muse Video）全类目电商带货提示词工厂 · v21.0 国内抖音电商双层合规 + 普通话/方言真人化口播 + 美区 TikTok 合规双平台自选；同时保留 KK API Muse / Muse Video 2.0 参数（muse-video-2.0 / -edit / -extend；旧版 muse；720p；1–60 秒；10000 字符；图片≤20/视频≤5/音频≤5 合计≤30）与 Listing/形态/比例/重力约束。
   只产「可直接粘贴的爆款提示词脚本」，生成由用户自己的工具完成。
   核心能力：
   ① Listing 规格硬锁（Listing Spec Lock）：生成美区提示词前强制读取挂车 Listing 的标题、SKU 变体、真实尺寸、件数、材质、颜色、配件；禁止编造。
@@ -22,10 +22,12 @@ description: |
   ⑫ 新增商品形态因子锁（Product Form Factor Lock）与防超大构型锁（Anti-Oversize Guard）：强制区分 `2D flat sheet / flat balloon / 3D dimensional / 3D assembled / kit`；Listing 写 `flat` 的 51 inch 气球、40.5"x27.5" 毛毡 DIY 套装，严禁生成 full standing / standing assembled / 3D volumetric / freestanding / oversized 形态；画后增加形态因子核对。
   ⑬ 新增 Muse Video 2.0 模型能力：文生视频（Text-to-Video）、首帧图生视频（First-Frame Image-to-Video）、多素材参考（Multi-Reference：图片、视频、音频合计最多 30 个）；固定 720p 输出；单条时长 1–60 秒可选；旧版 muse 兼容模式继续支持。
   ⑭ 按 KK API 配置文档核对并补齐：Muse Video 2.0 的 edit/extend、默认 5 秒、提示词最多 10000 字符、6 种比例、20 图/5 视频/5 音频、单个素材 ≤40MiB、官方引用 `@图片1/@视频1/@音频1`；旧版 `muse（按秒计费）`（仅 10/20/30/40 秒、≤4 图）与 `muse（按条计费）`（固定 10 秒、三类素材合计 ≤10）。
+  ⑮ 抖音电商：抖音平台规则 + 中国广告法/电商法/消保法/反不正当竞争法/价格法/AI 内容标识办法双层约束；价格/优惠/销量/评价/绝对化/医疗功效/特殊类目门禁；全类目通用 Listing/形态/比例/数量/2D/重力锁对 CN 同步生效。
+  ⑯ 口播真人化：默认标准普通话，常用方言按用户点名启用（川渝/东北/粤语/河南/上海吴语/闽南/客家/湘语/赣语等），方言口语写法 + 普通话对照；反播音腔/朗诵腔/广告腔/机械重复；单句建议≤18字、硬上限25字；成片音频由人试听终验。
   Use when asked to Muse提示词、电商带货提示词、全类目实拍脚本、Muse电商、TikTok Shop 美区合规、尺寸不符扣分、产品悬空修复、多模态参考生视频、产品一致性、人物一致性、换品类提示词、Muse防违规、Muse带货脚本。
 ---
 
-# Muse 提示词工厂 · v20.0 KK API Muse / Muse Video 2.0 参数核实版 + 美区形态因子锁 + 防超大构型 + 社区准则 + 广告政策 + 尺寸真实性版
+# Muse 提示词工厂 · v21.0 抖音电商合规 + 方言真人化口播 + 美区 TikTok 双平台版（含 Muse Video 2.0）
 
 ## 定位
 只产**电商带货提示词**。核心目标七件事：**尺寸不扣分、产品不悬空、美区不违规、产品 1:1 一致、人物全程一致、20s/30s 拼接不崩、画面真机实拍有剧情**。
@@ -182,6 +184,34 @@ description: |
     - 编辑/续写必须把原视频放 `videos[0]`，提示词用 `@视频1` 指代；`muse-video-2.0-edit` duration 为成片秒数，`muse-video-2.0-extend` duration 为新增片段秒数；
     - 参考素材的合规要求与主提示词相同：无儿童推销、无虚假代言、无未授权名人声音/肖像、无品牌侵权。
 
+### 第九组 · 抖音电商合规与真人化口播（2026-12-28 新增）
+
+31. **抖音电商双层合规锁（Douyin Commerce Compliance Lock）★★★**
+    - 按“抖音电商平台规则 + 中国法律法规”双层执行，取更严标准；来源/日期见 `references/douyin-ecommerce-compliance-2026-12.md`；
+    - 商品真实/完整/一致：不货不对板，不虚构品牌/规格/数量/材质/产地/资质/认证/专利/检测报告；不虚构销量/评价/好友购买/抢购画面/库存告急/倒计时；
+    - 价格与营销：不虚构原价/折扣/优惠券/赠品/限量/限时/清仓，不以低价 SKU 引流，不诱导私域/二次消费/炒退，不承诺高额收益/保值增值/改运转运/虚假公益；
+    - 绝对化与功效：禁止第一/最好/最佳/最高级/最便宜/国家级/顶级/绝对/100%/永久/根治等；普通商品不宣称疾病治疗、不替代药物/医疗器械；非特殊化妆品不暗示医疗作用；保健食品/特医食品/药品/器械只按获批/备案范围；
+    - 特殊类目命中时必须写 `【特殊类目门禁】`，注明实际资质/批准文号待核验；平台准入与广告审查由商家/发布方确认；
+    - AI 生成内容按《人工智能生成合成内容标识办法》及平台要求由发布端/工具标识，提示词不伪造、不删除标识；
+    - 抖音提示词必须含 `【抖音电商合规锁】`，且 `--market cn` 校验脚本会硬检。
+32. **抖音全类目商品规格与物理锁（CN Universal Product Lock）★★★**
+    - 抖音同样执行全类目通用锁：商品真实与 Listing/商详一致、Product form factor、比例真值、数量/变体、2D 平面真实、透视真实、重力四锁；
+    - 以中文模板写 `【商品规格锁】`：商品标题、SKU、Product form factor、Presenter height、Listing 尺寸、件数/套装、材质、颜色、配件；缺关键规格不得编造；
+    - 2D flat sheet / flat balloon / 3D dimensional / 3D assembled / kit 形态分类与 `Scale Guard` / `Form Factor Lock` 同步适用；
+    - 美区特有 CHR/PPS、Orange Basket、TikTok Community Guidelines 不复制到抖音；
+    - 医疗/药品/器械/保健食品/特医食品/特殊化妆品/食品/酒类/金融/教育/母婴等按 `【特殊类目门禁】` 处理。
+33. **普通话与方言口播锁（Mandarin & Dialect Lock）★★★**
+    - 默认口播语言：标准普通话；用户点名时可切换常用方言：川渝、东北、粤语、河南、上海吴语/上海话、闽南、客家、湘语、赣语等；
+    - 方言必须使用“方言口语写法 + 普通话对照”；口播声明写 `口播语言：{方言名}`，并写 `普通话对照：`；
+    - 冷门/未验证方言必须标注 `需真人后期配音 + 先跑小样`，不承诺模型原声可准确生成；
+    - 抖音中文提示词不得混英文口播；产品型号等必要英文除外。
+34. **口播真人化锁（Natural Human Speech Lock）★★★**
+    - 必须写 `【口播真人化锁】`：口播语言、中国本土成年人、自然生活口吻、短句、自然停顿/换气，允许轻微口语重复或自我修正，不播音、不朗诵、不念广告稿、不机械重复；
+    - 单句建议 ≤18 字、硬上限 25 字；超过 25 字直接拦截；按 2.5–3 字/秒估算；
+    - 正向段禁用：播音腔、朗诵腔、字正腔圆、念稿、广告腔、机械重复、逐字念稿、一字一顿（否定式限制清单除外）；
+    - 不强制每句塞“嗯/啊/家人们”；自然感来自信息、停连、动作与说话目的，不来自堆语气词；
+    - 成片音色/口音由实际模型决定，交付固定写 `待终验：音频（台词/口音/环境音）`。
+
 ---
 
 ## 美区合规架构速查（2026-12 执行标准）
@@ -206,14 +236,29 @@ description: |
 
 ---
 
+## 抖音电商合规速查（2026-12-28 核对）
+
+> 完整规则、来源与类目门禁见 `references/douyin-ecommerce-compliance-2026-12.md`；口播与方言见 `references/dialogue.md`。
+
+- **商品真实/完整/一致**：不货不对板；不虚构品牌、规格、数量、材质、产地、资质、专利、认证、检测报告、销量、评价、好友购买、库存告急、倒计时。
+- **价格/促销**：不虚构原价/折扣/优惠券/赠品/限量/限时/清仓；不以低价 SKU 引流；不诱导私域交易/二次充值；不承诺高额收益/保值增值/改运转运/虚假公益。
+- **绝对化/功效**：禁“第一/最好/最佳/最高级/最便宜/国家级/顶级/绝对/100%/永久/根治”；普通商品不宣称疾病治疗、不替代药物/器械；特殊化妆品/保健食品/特医食品/药品/器械按批准/备案与平台资质。
+- **AI 内容标识**：按《人工智能生成合成内容标识办法》及平台要求由发布端/工具标识，提示词不伪造/删除标识。
+- **受管制类目**：命中医疗/药品/器械、保健食品/特医食品、化妆品、食品/酒类、金融/保险、教育培训、母婴/儿童等，必须写 `【特殊类目门禁】`，实际资质/批准文号待核验。
+- **默认口播**：标准普通话；方言仅用户点名启用（川渝/东北/粤语/河南/上海吴语/闽南/客家/湘语/赣语等）；方言必须“方言口语写法 + 普通话对照”；冷门方言标 `需真人后期配音 + 先跑小样`。
+- **口播真人化**：必须写 `【口播真人化锁】`；单句建议 ≤18 字、硬上限 25 字；不播音腔/朗诵腔/广告腔/机械重复；不强制每句塞语气词；交付写 `待终验：音频（台词/口音/环境音）`。
+- **平台选择**：用户选美区走美区锁，选抖音走抖音锁；未指定平台默认双版本输出（美区英文版 + 抖音中文版）。
+
+---
+
 ## 唯一交付物：六块标准结构
 
 1. **一句话说明**：模型编码（`muse-video-2.0` / `muse-video-2.0-edit` / `muse-video-2.0-extend` / `muse（按秒计费）` / `muse（按条计费）`）/ 模式 / 平台 / 品类档位（T1–T5）/ 画幅 / 时长 / 语言
 2. **Muse Video 2.0 Generation Lock + Reference Manifest**：Model / API model / Mode / Output resolution: 720p (fixed) / Duration / Aspect ratio / Prompt limit: 10000 characters max / Reference manifest（Images i + Videos v + Audio a = total t ≤ 30）/ 每个 `@` 素材的参考角色
-3. **Listing 规格核对表（美区必填）**：listing_title / sku_variant / Product form factor / Presenter height / listed_dimensions / listed_pack_count / listed_material / listed_color / listed_accessories / 换算比例 / 是否待核对
+3. **Listing 规格核对表**：美区必填完整 Listing 字段；抖音中文用 `【商品规格锁】`（标题、SKU、Product form factor、Presenter height、尺寸、件数、材质、颜色、配件）与 `【抖音电商合规锁】`、`【口播真人化锁】`
 4. **重力 + 合规 + 一致性锁表**：支撑方式 + 接触证据 + 深度层序 + 尺度基准 + 数量 + 成人主导 + 儿童约束 + 透视方案 + 产品不变量 + 人物身份证 + 运镜方案
-5. **可直接复制的提示词正文**（代码块；美区必须含头部 Compliance Lock、`[Community & Ad Integrity Lock]`、`[Listing Spec Lock]`、尾部三段声明；Muse2 还必须含 `[Muse Video 2.0 Generation Lock]` 和 `[Reference Manifest — MUSE2]`（多素材模式）；全部必须含重力四锁）
-6. **风险与合规提示**：AIGC 标签 / 参考素材裁剪 / 锁脸边界 / 挂车单一性 / 画后比例复测提醒 / 文生视频产品一致性风险
+5. **可直接复制的提示词正文**（代码块；美区必须含头部 Compliance Lock、`[Community & Ad Integrity Lock]`、`[Listing Spec Lock]`、尾部三段声明；抖音必须含 `【抖音电商合规锁】`、`【口播真人化锁】`、`【商品规格锁】`；Muse2 还必须含 `[Muse Video 2.0 Generation Lock]` 与 Reference Manifest；全部必须含重力四锁）
+6. **风险与合规提示**：AIGC 标签 / 参考素材裁剪 / 锁脸边界 / 挂车单一性 / 画后比例复测提醒 / 文生视频产品一致性风险 / 抖音 `待终验：音频（台词/口音/环境音）`
 
 ---
 
@@ -225,9 +270,9 @@ description: |
 4. **比例真值换算**：用 Listing 尺寸 ÷ 成人/参照物真实尺寸，得出允许的定性锚点；Listing 未知则中性无参照构图（美区缺尺寸按硬错误拦截）。
 5. **社区/广告合规预检**：确认无社区准则违规（暴力/仇恨/性暗示/危险/未成年人不当使用/隐私/未授权商标或名人）；确认无广告误导性内容（假前后对比、保证/永久/无副作用/瞬间见效、假评论/假背书/假稀缺/假倒计时）。
 6. **看图识品**：提取产品几何、装配密度、支撑方式、T1–T5 档位，判定最易误判的通用先验。
-7. **平台路由**：美区套用 2026-12 合规 + 尺寸真实性 + 社区准则/广告政策；抖音套用新广告法规则。
-8. **装配 5L 模板 + Model Lock + Listing Spec Lock + Reference Manifest**：帧基（720p + 时长）+ 主体锁（产品不变量 + 重力四锁 + 成人主导 + 透视锁 + 数量锁 + 2D 平面锁）+ 场域 + 演进（按 1–60s 分配节拍）+ 闸门。
-9. **过 47 项交付闸门 + 运行脚本**：`bin/validate_ecommerce_prompt.py --market us --model auto|muse2|muse1`（Listing 规格/比例锚点/透视/数量/重力/社区准则/广告政策/形态因子/防超大 + Muse2 模型锁/时长/720p/10000字符/参考素材数扫描，任一硬错误禁止交付）。
+7. **平台路由**：用户选美区走美区 2026-12 合规 + 尺寸真实性 + 社区准则/广告政策；选抖音走抖音电商平台规则 + 中国法律法规 + `【抖音电商合规锁】`/`【口播真人化锁】`；未指定平台同时输出美区英文版 + 抖音中文版，内容独立生成。
+8. **装配 5L 模板 + Model Lock + Listing/商品规格锁 + Reference Manifest + 口播锁**：美区模板/抖音中文模板；抖音默认标准普通话，用户点名方言时加方言口语写法 + 普通话对照。
+9. **过交付闸门 + 运行脚本**：`bin/validate_ecommerce_prompt.py --market us --model auto|muse2|muse1` 校验美区；`--market cn --model auto|muse2|muse1` 校验抖音合规、口播真人化、方言对照、商品规格与通用物理锁；任一硬错误禁止交付。
 10. **交付后画后复测**：首帧像素高度比例与 Listing 误差 ≤ ±10%；不合格重生成。
 
 ---
@@ -239,12 +284,13 @@ description: |
 | ★ **美区 2026-12 合规架构（唯一法定基准）** | `references/tiktok-us-compliance-2026-12.md` |
 | ★ **尺寸与比例真实性专项（2026-12-20 最新官方口径）** | `references/tiktok-us-size-fidelity-2026-12.md` |
 | ★ **TikTok 社区准则 + 广告误导性内容政策（2026-12-21）** | `references/tiktok-us-community-ad-2026-12.md` |
+| ★ **抖音电商合规架构（平台规则 + 中国法律法规，2026-12-28）** | `references/douyin-ecommerce-compliance-2026-12.md` |
 | ★ **Muse Video 2.0 模型能力、三模式与参考素材锁（2026-12-26）** | `references/muse-video-2.md` |
 | ★ **重力锚定 + 深度层序 + 支撑白名单（协议 9/10/11）** | `references/ecommerce-universal-engine.md` |
 | ★ 5L 装配结构 + 47 项闸门 + 美区合规模板 | `references/prompt-template.md` |
 | ★ 双平台硬隔离矩阵 + 钩子库 + 抖音红线 | `references/douyin-vs-tiktok-rules.md` |
 | 我的默认项全表 | `references/personal-defaults.md` |
-| 四档对白写法 | `references/dialogue.md` |
+| 普通话/方言真人化口播写法 | `references/dialogue.md` |
 | 人物一致性写法 | `references/consistency.md` |
 | 能力边界 → 写法要求 | `references/model-notes.md` |
 | 实测案例库 | `references/cases/INDEX.md` |

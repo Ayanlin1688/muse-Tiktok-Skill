@@ -2,13 +2,14 @@
 
 <p align="center">
   <b>全类目电商带货提示词 Skill · TikTok Shop 美区 + 抖音</b><br/>
-  <sub>支持 Muse Video 2.0（文生 / 首帧 / 多素材参考 / 编辑 / 续写）与旧版 Muse · 只产提示词，不生成视频</sub>
+  <sub>国内抖音电商（平台规则 + 中国法律 / 普通话 & 方言真人化口播）+ 美区 TikTok Shop 双平台 · 支持 Muse Video 2.0 与旧版 Muse · 只产提示词，不生成视频</sub>
 </p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-20.0.0--kkone--muse--params-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-21.0.0--douyin--commerce--dialect-blue">
   <img alt="Muse Video 2.0" src="https://img.shields.io/badge/Muse-Video%202.0-orange">
   <img alt="market" src="https://img.shields.io/badge/TikTok%20US%20%2B%20Douyin-green">
+  <img alt="Douyin rules" src="https://img.shields.io/badge/Douyin-Platform%20%2B%20Law-red">
   <img alt="prompt only" src="https://img.shields.io/badge/Prompt--Only-8A2BE2">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-lightgrey">
   <img alt="GitHub stars" src="https://img.shields.io/github/stars/Ayanlin1688/muse-Tiktok-Skill?style=social">
@@ -38,11 +39,27 @@
 | 只禁 oversized 几个词 | **形态因子锁**：flat balloon / 2D flat sheet / 3D assembled 分开锁 |
 | 换品类就换一套模板 | **T1–T5 形态档位**：美妆、家居、3C、服饰、母婴、工具全类目通用 |
 | 写完凭感觉发 | **确定性校验脚本**：硬错误直接拦截，不交半成品 |
-| 只适配旧版 10 秒模型 | **v20：KK API Muse / Muse Video 2.0 实际参数**，含 10000 字符上限 |
+| 只适配旧版 10 秒模型 | **v21：KK API Muse / Muse Video 2.0 实际参数**，含 10000 字符上限 |
+| 国内规则只有几条极限词 | **抖音平台规则 + 中国法律双层约束**：价格/促销、虚假宣传、功效、受管制类目门禁、AI 内容标识 |
+| 口播只有普通话播音稿 | **真人化普通话 + 常用方言**：短句/停顿/换气/轻微自我修正，方言口语写法 + 普通话对照 |
 
 ---
 
-## v20.0.0 最新能力
+## v21.0.0 最新能力：国内抖音电商全链路
+
+| 能力 | 说明 |
+|---|---|
+| **双层规则** | 抖音电商平台规则 + 《广告法》《电子商务法》《消费者权益保护法》《反不正当竞争法》《价格法》《人工智能生成合成内容标识办法》 |
+| **全类目商品锁** | 抖音模板新增 `【商品规格锁】`、`【抖音电商合规锁】`、`【口播真人化锁】`；同步 Listing/形态/比例/数量/2D/重力约束 |
+| **平台红线** | 虚假价格/优惠/库存、虚构销量/评价/资质、绝对化用语、疾病/医疗功效、虚假公益、二次消费诱骗、私域诱导 |
+| **受管制类目** | 医疗/药品/器械、保健食品/特医食品、特殊化妆品、食品/酒类、金融/保险、教育培训、母婴/儿童等写 `【特殊类目门禁】` |
+| **普通话 + 方言** | 默认标准普通话；川渝、东北、粤语、河南、上海吴语、闽南、客家、湘语、赣语等按用户点名启用；方言口语写法 + 普通话对照 |
+| **口播真人化** | 单句建议 ≤18 字、硬上限 25 字；禁播音腔/朗诵腔/字正腔圆/念稿/广告腔/机械重复；成片音频由人试听终验 |
+| **双平台自选** | 美区规则保留，抖音规则独立；未指定平台默认双版本输出：美区英文版 + 抖音中文版 |
+
+> 抖音合规来源、日期与类目门禁见 [references/douyin-ecommerce-compliance-2026-12.md](references/douyin-ecommerce-compliance-2026-12.md)；口播写法见 [references/dialogue.md](references/dialogue.md)。
+
+### Muse Video 2.0 / KK API（v20 起）
 
 ### Muse Video 2.0（KK API 核对）
 
@@ -95,6 +112,39 @@ powershell -ExecutionPolicy Bypass -File scripts/install.ps1
 
 ```text
 使用 muse-video-prompt-skill
+```
+
+### 平台选择（美区 / 抖音）
+
+```text
+# 默认：未指定平台，双版本同时输出（美区英文 + 抖音中文）
+使用 muse-video-prompt-skill 写这个产品的电商带货提示词
+
+# 只要国内抖音
+使用 muse-video-prompt-skill 写国内抖音带货提示词，产品信息：...
+
+# 只要美区
+使用 muse-video-prompt-skill 写 TikTok Shop 美区带货提示词，产品信息：...
+```
+
+**抖音 · 标准普通话**
+
+```text
+使用 muse-video-prompt-skill 写抖音带货提示词
+模型：muse-video-2.0
+口播语言：标准普通话
+产品与 Listing 规格：...
+要求：走抖音平台规则 + 广告法双层合规，口播真人化、自然停顿、不要播音腔，prompt 控制在10000字符内
+```
+
+**抖音 · 地方方言**
+
+```text
+使用 muse-video-prompt-skill 写抖音带货提示词
+模型：muse-video-2.0
+口播语言：四川话
+产品与 Listing 规格：...
+要求：方言口语写法 + 普通话对照，冷门表达先标注；口播自然、单句不超过25字
 ```
 
 ### 2. 复制一个调用模板
@@ -187,6 +237,8 @@ Listing 规格：（Listing 信息）
 python bin/validate_ecommerce_prompt.py --market us --model auto --file prompt.txt
 python bin/validate_ecommerce_prompt.py --market us --model muse2 --file muse2.txt
 python bin/validate_ecommerce_prompt.py --market us --model muse1 --file muse1.txt
+python bin/validate_ecommerce_prompt.py --market cn --file douyin.txt
+python -m unittest discover -s tests -v
 ```
 
 零错误再投产。脚本会检查：
@@ -194,6 +246,7 @@ python bin/validate_ecommerce_prompt.py --market us --model muse1 --file muse1.t
 - 提示词总长度 ≤10000 字符
 - Listing Spec Lock / 比例换算 / 形态因子 / 2D 平面锁
 - 美区成人主导 / 社区准则 / 广告误导性内容
+- 抖音双层合规 / 商品规格锁 / 口播真人化锁 / 普通话与方言声明 / 受管制类目门禁
 - 重力支撑 / 接触 / 深度层序 / 尺度守恒
 
 ---
@@ -206,8 +259,8 @@ python bin/validate_ecommerce_prompt.py --market us --model muse1 --file muse1.t
 2. **Muse Video 2.0 Generation Lock + Reference Manifest**：API model / 720p / duration / 参考素材计数 / 每个 @ 素材的角色
 3. **Listing 规格核对表**：标题、SKU、Product form factor、Presenter height、尺寸、件数、材质、颜色、配件
 4. **重力 + 合规 + 一致性锁表**：支撑方式、接触证据、深度层序、尺度基准、数量、成人主导、透视方案、产品不变量、人物身份证、运镜方案
-5. **可直接复制的提示词正文**（代码块）
-6. **风险与合规提示**：AIGC 标签 / 参考素材裁剪 / 锁脸边界 / 画后比例复测提醒
+5. **可直接复制的提示词正文**（代码块；美区含 Compliance/Community/Listing locks；抖音含 `【商品规格锁】`、`【抖音电商合规锁】`、`【口播真人化锁】`）
+6. **风险与合规提示**：AIGC 标签 / 参考素材裁剪 / 锁脸边界 / 画后比例复测提醒 / 抖音 `待终验：音频（台词/口音/环境音）`
 
 ---
 
@@ -239,12 +292,13 @@ python bin/validate_ecommerce_prompt.py --market us --model muse1 --file muse1.t
 
 ```text
 muse-video-prompt-skill/
-├── SKILL.md                              # 入口：30 条铁律 / 8 组 / 工作流
+├── SKILL.md                              # 入口：34 条铁律 / 9 组 / 工作流
 ├── README.md
 ├── CHANGELOG.md                          # 版本演进
 ├── LICENSE                               # MIT
 ├── references/
 │   ├── kkone-muse-video-api.md           # ★ KK API Muse / Muse2 实际参数表
+│   ├── douyin-ecommerce-compliance-2026-12.md # ★ 抖音平台规则 + 中国法律双层规则
 │   ├── muse-video-2.md                   # ★ Muse2 三模式 + edit/extend + 10000字符
 │   ├── tiktok-us-compliance-2026-12.md   # ★ 美区合规（22 项自检）
 │   ├── tiktok-us-size-fidelity-2026-12.md# ★ 尺寸比例真实性
@@ -252,7 +306,8 @@ muse-video-prompt-skill/
 │   ├── ecommerce-universal-engine.md     # ★ 一致性 + 重力 + 协议 12
 │   ├── prompt-template.md                # ★ 5L 模板 + 47 项闸门
 │   ├── model-notes.md                    # 模型能力边界
-│   ├── personal-defaults.md / consistency.md / dialogue.md
+│   ├── personal-defaults.md / consistency.md
+│   ├── dialogue.md                       # ★ 普通话/方言真人化口播
 │   └── cases/                            # 实测翻车复盘
 ├── bin/
 │   ├── validate_ecommerce_prompt.py      # ★ 确定性硬检
@@ -261,6 +316,8 @@ muse-video-prompt-skill/
 ├── scripts/
 │   ├── install.ps1
 │   └── sync_to_github.ps1
+├── tests/
+│   └── test_validator_cn.py              # ★ 抖音规则/口播回归测试
 └── assets/                               # 联系 / 赞赏二维码
 ```
 
@@ -274,6 +331,9 @@ muse-video-prompt-skill/
 - KK API 参数核对 → 新增 **edit / extend / 默认 5 秒 / 10000 字符上限 / 20 图 + 5 视频 + 5 音频**
 - 美区紧凑模板约 7555 字符；Muse2 多素材样例 7687 字符通过校验
 - 11688 字符、61 秒、1080p、31 个素材、缺 First-Frame Lock、缺 Reference Manifest 均能被校验脚本拦截
+- 抖音规则：平台规则 + 法律双层（含 2026-12-23 严重违规营销细则、2026-12-28 核对）
+- 抖音口播：普通话正例 + 四川话/普通话对照正例通过；绝对化、医疗功效、价格违规、机械播音腔、超长句、英文口播、方言缺对照、受管制类目门禁缺失均被拦截
+- 回归测试：`python -m unittest discover -s tests -v`（13 项通过）
 
 > 详细演进见 [CHANGELOG.md](CHANGELOG.md)；参数核对见 [references/kkone-muse-video-api.md](references/kkone-muse-video-api.md)。
 

@@ -226,6 +226,58 @@ MUSE2_REFERENCE_MANIFEST_MARKERS = [
     r"\[Reference\s+Manifest\s*[—-]\s*MUSE2[^\]]*\]",
 ]
 
+# ------------------------------------------------- 抖音电商合规 & 口播真人化（2026-12-28）
+
+CN_COMPLIANCE_MARKERS = [r"【抖音电商合规锁】", r"\[抖音电商合规锁\]"]
+CN_SPEECH_LOCK_MARKERS = [r"【口播真人化锁】", r"\[口播真人化锁\]"]
+CN_PRODUCT_SPEC_MARKERS = [r"【商品规格锁】", r"\[商品规格锁\]"]
+
+CN_DIALECT_KEYWORDS = [
+    "川渝", "四川话", "四川", "东北话", "东北", "粤语", "广东话", "河南话", "河南",
+    "上海吴语", "上海话", "吴语", "闽南语", "闽南", "客家话", "客家", "湘语", "湖南话",
+    "赣语", "江西话",
+]
+
+CN_MECHANICAL_SPEECH = [
+    r"播音腔", r"朗诵腔", r"字正腔圆", r"念稿", r"广告腔", r"机械重复",
+    r"逐字念稿", r"一字一顿", r"新闻联播腔", r"电台腔", r"机器人腔", r"AI腔",
+]
+
+CN_ABSOLUTE_PATTERNS = [
+    r"国家级", r"最高级", r"最佳", r"最好", r"最先进", r"最便宜", r"最低价",
+    r"最优秀", r"最赚", r"最高档", r"最奢侈", r"顶级", r"绝对", r"100\s*%",
+    r"永久", r"万能", r"全网(?:最低|销冠|第一)", r"销量(?:第一|冠军)", r"行业(?:第一|领先|冠军)",
+    r"(?:排名|排行|全国|全球|全网)第一", r"第一(?!人称|步|次|个|部分|时间|层|句)",
+    r"零风险", r"保本", r"稳赚", r"保收益", r"高额收益", r"保值增值", r"无副作用",
+    r"根治", r"包治", r"药到病除", r"保证(?:效果|有效|成功)",
+]
+
+CN_MEDICAL_EFFICACY_PATTERNS = [
+    r"治疗", r"治愈", r"根治", r"痊愈", r"转阴", r"药到病除", r"疗效", r"治愈率",
+    r"有效率", r"抗癌", r"防癌", r"降血压", r"降血糖", r"降血脂", r"替代药物",
+    r"药用", r"医学级", r"医用级", r"处方药", r"消除炎症", r"修复细胞", r"增强免疫",
+    r"排毒", r"燃脂", r"减肥", r"瘦身", r"美白", r"祛斑", r"祛痘", r"生发", r"防脱发",
+    r"去皱", r"抗衰", r"抗菌", r"杀菌", r"除螨", r"消炎",
+]
+
+CN_PRICE_PROMO_PATTERNS = [
+    r"原价", r"划线价", r"限时秒杀", r"限时特惠", r"仅剩\s*\d+", r"最后一[批天]",
+    r"只卖\s*\d+\s*天", r"亏本价", r"清仓价", r"跳楼价", r"白菜价", r"甩卖价",
+    r"免费送", r"零元购", r"下单返现", r"全网最低", r"史上最低", r"仅此一天",
+    r"明天恢复原价", r"错过不再", r"内部价", r"低价引流", r"亏本清仓",
+]
+
+CN_FAKE_SOCIAL_PATTERNS = [
+    r"刷单", r"刷好评", r"刷销量", r"假销量", r"假评价", r"好评如潮", r"万人好评",
+    r"你的好友", r"好友已购买", r"已抢购一空", r"抢购一空", r"爆单",
+    r"闭店清仓", r"虚构销量", r"虚构评价", r"虚构资质", r"虚构认证",
+]
+
+CN_SPECIAL_CATEGORY_PATTERNS = [
+    r"医疗", r"药品", r"医疗器械", r"保健食品", r"特医食品", r"特殊化妆品",
+    r"酒类", r"金融", r"保险", r"投资", r"教育培训",
+]
+
 # ------------------------------------------------- 社区准则 & 广告政策（2026-12-21）
 
 COMMUNITY_AD_LOCK_MARKERS = [
@@ -329,6 +381,7 @@ SUPPORT_MARKERS = [
     r"\bheld\s+(?:firmly\s+)?in\s+(?:his|her|the)\b",
     r"\b(?:sits?|rests?)\s+on\s+the\b",
     r"(?:贴在墙上|挂在墙|平贴墙面|稳握|放在台面|立在|吸附在)",
+    r"(?:支撑方式|平稳放在|紧贴墙面|稳握在|挂在可见|吸附在裸露钢板|直立在)",
 ]
 
 # 接触证据标记
@@ -369,7 +422,7 @@ SINGLE_INSTANCE_MARKERS = [
     r"\bno\s+second\s+(?:unit|tree|copy)\b",
     r"\bsingle[\s-]?instance\b",
     r"\bnever\s+(?:render|render\s+a\s+second|appear)\s+a\s+second\b",
-    r"(?:仅此一件|全片唯一|不得复制)",
+    r"(?:仅此一件|全片唯一|不得复制|仅同一件|全片仅同一|同一件挂车|仅一件)",
 ]
 
 
@@ -435,16 +488,25 @@ def mask_community_lock_block(text: str) -> str:
     return pattern.sub("<COMMUNITY_AD_LOCK>", text)
 
 
-_DIM_UNIT_RE = r'(?:inches?|inch|in|"|”|cm|mm|ft|feet|foot)(?![a-z])'
+def mask_cn_spec_block(text: str) -> str:
+    """屏蔽抖音【商品规格锁】元数据块，允许块内出现 Listing 尺寸/身高数字。"""
+    pattern = re.compile(
+        r"【商品规格锁】.*?(?=\n\s*【|\Z)",
+        re.DOTALL,
+    )
+    return pattern.sub("<CN_PRODUCT_SPEC_BLOCK>", text)
+
+
+_DIM_UNIT_RE = r'(?:inches?|inch|in|"|”|cm|mm|ft|feet|foot|厘米|公分|英寸|英尺|毫米)(?![a-z])'
 
 
 def _to_cm(value: float, unit: str) -> float:
     u = unit.lower().strip()
-    if u in ("cm", "centimeter", "centimeters"):
+    if u in ("cm", "centimeter", "centimeters", "厘米", "公分"):
         return value
-    if u == "mm":
+    if u in ("mm", "毫米"):
         return value / 10.0
-    if u in ("ft", "feet", "foot"):
+    if u in ("ft", "feet", "foot", "英尺"):
         return value * 30.48
     return value * 2.54  # inches, inch, in, ", ”
 
@@ -470,7 +532,7 @@ def parse_height_cm(dims: str):
 
 def parse_presenter_height_cm(spec_block: str):
     m = re.search(
-        r"Presenter\s+height\s*:\s*(\d+(?:\.\d+)?)\s*(" + _DIM_UNIT_RE + r")",
+        r"Presenter\s+height\s*[:：]\s*(\d+(?:\.\d+)?)\s*(" + _DIM_UNIT_RE + r")",
         spec_block,
         re.IGNORECASE,
     )
@@ -483,7 +545,7 @@ def parse_anchor_ratio(anchor: str):
     if not anchor:
         return None
     m = re.search(
-        r"(\d*\.?\d+)\s*(?:of\s+(?:the\s+)?(?:presenter|adult|her|his|woman|man)[’']?s?\s+standing\s+height|of\s+(?:her|his|the)\s+standing\s+height|standing\s+height|ratio)",
+        r"(\d*\.?\d+)\s*(?:of\s+(?:the\s+)?(?:presenter|adult|her|his|woman|man)[’']?s?\s+standing\s+height|of\s+(?:her|his|the)\s+standing\s+height|standing\s+height|ratio|个?\s*(?:成人身高|成人高度|身高))",
         anchor,
         re.IGNORECASE,
     )
@@ -870,7 +932,7 @@ def scan_gravity_anchor(text: str, pos_part: str):
     # 正向段出现悬空词 = 硬错（但排除 "never drawn as floating" 这类否定式约束）
     neg_prefix = re.compile(
         r"(?:\bnever|\bnot|\bno\b|\bwithout|\bzero|\bavoid|\bnone)\s+"
-        r"(?:[\w,'\-\s]{0,45}?)$",
+        r"(?:[\w,'\-\s]{0,45}?)$|(?:不|不要|禁止|不得|无|没有)[^，。；\n]{0,20}$",
         re.IGNORECASE,
     )
     for p in FLOATING_WORDS:
@@ -1075,12 +1137,155 @@ def scan_muse_video(text: str, model_mode: str = "auto"):
     return errors, warnings
 
 
+def _cn_block(text: str, header: str) -> str:
+    m = re.search(
+        r"【" + re.escape(header) + r"】\s*(.*?)(?=\n\s*(?:【|\[)|\Z)",
+        text,
+        re.DOTALL,
+    )
+    return m.group(1) if m else ""
+
+
+def scan_douyin_compliance(text: str, pos_part: str):
+    """抖音电商：平台/法律合规 + 商品规格 + 普通话/方言 + 口播真人化。"""
+    errors = []
+    warnings = []
+    whole = text
+
+    # 必需块
+    for header, label in [
+        ("抖音电商合规锁", "抖音电商合规锁缺失"),
+        ("口播真人化锁", "口播真人化锁缺失"),
+        ("商品规格锁", "抖音商品规格锁缺失"),
+    ]:
+        if f"【{header}】" not in whole and f"[{header}]" not in whole:
+            errors.append(f"[{label}] 抖音提示词必须包含【{header}】")
+
+    # 商品规格锁
+    spec = _cn_block(whole, "商品规格锁")
+    if spec:
+        for field in ["商品标题", "SKU", "Product form factor", "Presenter height", "Listing 尺寸", "件数/套装", "材质", "颜色", "配件", "比例锚点", "Scale Guard", "Form Factor Lock"]:
+            if not re.search(re.escape(field) + r"\s*[:：]", spec, re.IGNORECASE):
+                errors.append(f"[抖音商品规格字段缺失] 【商品规格锁】缺少 `{field}`")
+        if "{" in spec or "}" in spec:
+            errors.append("[抖音商品规格未填] 【商品规格锁】仍有 {…} 占位符，交付前必须填真实规格")
+        ff_m = re.search(r"Product\s+form\s+factor\s*[:：]\s*([^\n|]+)", spec, re.IGNORECASE)
+        ff_val = ff_m.group(1).strip() if ff_m else ""
+        if not re.search(r"(2D\s*flat|flat\s*balloon|3D\s*dimensional|3D\s*assembled|\bkit\b)", ff_val, re.IGNORECASE):
+            errors.append("[抖音形态因子错误] Product form factor 需为 2D flat sheet / flat balloon / 3D dimensional / 3D assembled / kit")
+        dims_m = re.search(r"Listing\s*尺寸\s*[:：]\s*([^\n|]+)", spec, re.IGNORECASE)
+        dims_val = dims_m.group(1).strip() if dims_m else ""
+        if not dims_val or re.search(r"\{|unknown|待核对|未提供|未注明", dims_val, re.IGNORECASE):
+            errors.append("[抖音 Listing 尺寸未核对] 抖音商品规格锁必须填真实 Listing 尺寸，未知/待核对不得交付")
+        else:
+            height_cm = parse_height_cm(dims_val)
+            presenter_cm = parse_presenter_height_cm(spec)
+            anchor_m = re.search(r"(?:比例锚点|Derived\s+scale\s+anchor)\s*[:：]\s*([^\n]+)", spec, re.IGNORECASE)
+            anchor_val = anchor_m.group(1).strip() if anchor_m else ""
+            ratio = parse_anchor_ratio(anchor_val)
+            if height_cm is None:
+                errors.append("[抖音 Listing 尺寸无法解析] 请用清晰的高×宽/高度单位格式")
+            elif ratio is None:
+                errors.append("[抖音比例锚点缺失] 比例锚点必须写出与 Listing 尺寸换算后的比例（如约0.62个成人身高）")
+            elif presenter_cm:
+                expected = height_cm / presenter_cm
+                if abs(ratio - expected) / expected > 0.15:
+                    errors.append(
+                        f"[抖音比例换算不一致] 比例锚点写 {ratio:.2f}，按 Listing {height_cm:.1f}cm ÷ Presenter {presenter_cm:.1f}cm 应为 {expected:.2f}"
+                    )
+        if not re.search(r"Scale\s*Guard\s*[:：]", spec, re.IGNORECASE):
+            errors.append("[抖音 Scale Guard 缺失] 商品规格锁必须写 Scale Guard")
+        if not re.search(r"Form\s*Factor\s*Lock\s*[:：]", spec, re.IGNORECASE):
+            errors.append("[抖音 Form Factor Lock 缺失] 商品规格锁必须写 Form Factor Lock")
+
+    # 合规红线（正向段；否定式句子跳过）
+    all_claim_patterns = [
+        ("[抖音绝对化/保证承诺]", CN_ABSOLUTE_PATTERNS),
+        ("[抖音医疗/功效宣称]", CN_MEDICAL_EFFICACY_PATTERNS),
+        ("[抖音价格/促销违规]", CN_PRICE_PROMO_PATTERNS),
+        ("[抖音虚假销量/评价/营销]", CN_FAKE_SOCIAL_PATTERNS),
+    ]
+    for label, patterns in all_claim_patterns:
+        seen = set()
+        for p in patterns:
+            for m in re.finditer(p, pos_part, re.IGNORECASE):
+                if is_negated_sentence(pos_part, m.start()):
+                    continue
+                key = (label, m.group(0))
+                if key in seen:
+                    continue
+                seen.add(key)
+                errors.append(f"{label} 正向段命中 `{m.group(0)}`；请改为真实商品功能或第一人称使用感受")
+
+    # 受管制类目门禁
+    if any_match(CN_SPECIAL_CATEGORY_PATTERNS, pos_part) and not re.search(r"【特殊类目门禁】|\[特殊类目门禁\]", whole):
+        errors.append("[抖音特殊类目门禁缺失] 命中医疗/药品/器械/保健/特医/特殊化妆品/酒类/金融/保险/投资/教育等类目，必须写【特殊类目门禁】并标注实际资质/批准文号待核验")
+
+    # 口播语言与方言
+    speech = _cn_block(whole, "口播真人化锁")
+    if speech:
+        lang_m = re.search(r"口播语言\s*[:：]\s*([^\n]+)", speech)
+        lang_val = lang_m.group(1).strip() if lang_m else ""
+        if not lang_val or "{" in lang_val:
+            errors.append("[抖音口播语言缺失] 【口播真人化锁】必须写 `口播语言：标准普通话` 或指定方言名")
+        else:
+            is_mandarin = "普通话" in lang_val
+            is_dialect = any(k in lang_val for k in CN_DIALECT_KEYWORDS)
+            if not is_mandarin and not is_dialect:
+                if "需真人后期配音" in whole or "先跑小样" in whole:
+                    warnings.append(f"[抖音方言未列入常用表] `{lang_val}` 未列入常用方言表；已有人工配音/小样说明，建议保留")
+                else:
+                    errors.append(f"[抖音方言声明无法识别] 口播语言 `{lang_val}` 不在常用方言表；冷门方言需写 `需真人后期配音 + 先跑小样`")
+            if is_dialect and not is_mandarin and "普通话对照" not in whole:
+                errors.append("[抖音方言缺普通话对照] 方言口语必须附 `普通话对照：`")
+
+    # 口播机械感
+    seen = set()
+    for p in CN_MECHANICAL_SPEECH:
+        for m in re.finditer(p, pos_part, re.IGNORECASE):
+            if is_negated_sentence(pos_part, m.start()):
+                continue
+            if m.group(0) in seen:
+                continue
+            seen.add(m.group(0))
+            errors.append(f"[抖音口播机械感风险] 正向段命中 `{m.group(0)}`；请改成生活化口语描述，禁止播音/朗诵/广告稿/机械重复")
+
+    # 口播台词句长与语种
+    dialogue_m = re.search(r"口播台词\s*[:：]\s*(.*?)(?=\n\s*(?:【|\[|$)|\Z)", pos_part, re.DOTALL)
+    if not dialogue_m:
+        warnings.append("[抖音口播台词未列出] 建议用 `口播台词：` 明确列出逐句台词，便于校验句长与方言对照")
+    else:
+        dialogue_text = dialogue_m.group(1)
+        quotes = re.findall(r'"([^"]+)"|“([^”]+)”|「([^」]+)」|『([^』]+)』', dialogue_text)
+        quote_strs = [next(x for x in q if x) for q in quotes]
+        if not quote_strs:
+            warnings.append("[抖音口播台词未加引号] 建议用引号标出每句口播，便于检查单句长度")
+        for qtext in quote_strs:
+            cleaned = re.sub(r"[（(]\s*普通话对照\s*[:：].*?[）)]", "", qtext, flags=re.DOTALL)
+            if re.search(r"[A-Za-z]{2,}(?:\s+[A-Za-z]{2,}){2,}", cleaned):
+                errors.append(f"[抖音口播混入英文] 台词 `{cleaned[:24]}` 含英文句子；抖音口播使用中文普通话或方言")
+            elif re.search(r"[A-Za-z]{2,}", cleaned) and not re.search(r"[\u4e00-\u9fff]", cleaned):
+                errors.append(f"[抖音口播混入英文] 台词 `{cleaned[:24]}` 无中文；抖音口播使用中文普通话或方言")
+            for part in re.split(r"[。！？!?；;，,、\n]", cleaned):
+                part = part.strip()
+                if not part:
+                    continue
+                n = len(re.sub(r"\s+", "", part))
+                if n > 25:
+                    errors.append(f"[抖音口播单句超长] `{part[:20]}` 共 {n} 字，硬上限 25 字")
+                elif n > 18:
+                    warnings.append(f"[抖音口播单句偏长] `{part[:20]}` 共 {n} 字，建议 ≤18 字")
+
+    return errors, warnings
+
+
 def scan(text: str, market: str, model: str = "auto"):
     errors = []
     warnings = []
     pos_part, neg_part = split_positive_and_negative(text)
 
     pos_no_spec = mask_listing_spec_block(pos_part)
+    pos_no_spec = mask_cn_spec_block(pos_no_spec)
     pos_no_locks = mask_community_lock_block(pos_no_spec)
     masked_pos_all = mask_camera(pos_no_locks)
     masked_pos_no_spec = mask_camera(pos_no_locks)
@@ -1123,6 +1328,9 @@ def scan(text: str, market: str, model: str = "auto"):
             warnings.append(
                 "[儿童出镜提醒] 抖音侧建议成人主导，儿童仅作生活场景自然出现"
             )
+        e_cn, w_cn = scan_douyin_compliance(text, pos_part)
+        errors.extend(e_cn)
+        warnings.extend(w_cn)
 
     # 协议 9：重力锚定（两个市场都必查）
     e3, w3 = scan_gravity_anchor(text, pos_part)

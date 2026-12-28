@@ -1,318 +1,320 @@
-# Muse Video Prompt Skill
-
-> 面向 **Muse Video 1.0 / Muse Video 2.0** 的电商带货提示词工程手册
-> 覆盖 TikTok Shop 美区 + 中国抖音电商双平台 · 全类目通用 · 只产提示词
+<h1 align="center">Muse Video Prompt Skill</h1>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-20.0.0-blue">
-  <img alt="platform" src="https://img.shields.io/badge/Muse-Video-orange">
+  <b>全类目电商带货提示词 Skill · TikTok Shop 美区 + 抖音</b><br/>
+  <sub>支持 Muse Video 2.0（文生 / 首帧 / 多素材参考 / 编辑 / 续写）与旧版 Muse · 只产提示词，不生成视频</sub>
+</p>
+
+<p align="center">
+  <img alt="version" src="https://img.shields.io/badge/version-20.0.0--kkone--muse--params-blue">
+  <img alt="Muse Video 2.0" src="https://img.shields.io/badge/Muse-Video%202.0-orange">
   <img alt="market" src="https://img.shields.io/badge/TikTok%20US%20%2B%20Douyin-green">
+  <img alt="prompt only" src="https://img.shields.io/badge/Prompt--Only-8A2BE2">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-lightgrey">
+  <img alt="GitHub stars" src="https://img.shields.io/github/stars/Ayanlin1688/muse-Tiktok-Skill?style=social">
 </p>
 
 ---
 
-## 这是什么
+## 一句话
 
-做 AI 电商带货视频，最难的部分从来不是点「生成」。
+把「产品图 + Listing 信息 + 一句话需求」变成**可直接粘贴给 Muse 的电商视频提示词**，并在提示词阶段拦掉最常见的翻车：
 
-难的是这三件事：
+- 产品缩小/放大、2D 毛毡树被画成 3D 立体树
+- 产品悬空、穿模、第三只手、人物换脸
+- 美区 `Product Mismatch` 扣分、儿童出镜红线、广告误导性宣称
+- Muse Video 2.0 参数填错、提示词超 10000 字符、参考素材超限
 
-| 痛点 | 真实后果 |
+> **本 Skill 只产提示词。** 生成、剪辑、拼接、配音由你自己的工具完成。
+
+---
+
+## 为什么值得 Star
+
+| 普通提示词写法 | 本 Skill 的写法 |
 |---|---|
-| **产品图跟成片长得不一样** | 平台判定「货不对板」，扣 8 分、限流、下架 |
-| **人物中途换脸、配饰消失** | 观众一眼看出是 AI，转化率腰斩 |
-| **画面过度干净、过度锐利** | 磨皮脸 + 塑料质感，怎么调都假 |
-
-这个 Skill 就是来解决这三件事的。它把「产品图 + 一句话需求」变成**可直接粘贴使用的视频提示词**，在写提示词的阶段就把这三种翻车堵死。
-
-**它不生成视频，不剪辑，不负责后期。** 生成交给你自己的工具，它只负责把提示词写到能用。
-
-**Muse Video 2.0 / KK API 支持：** 文生视频 / 首帧图生视频 / 多素材参考 / 视频编辑 / 视频续写；固定 720p；标准生成 1–60 秒（默认 5），编辑/续写 4–30 秒；图片 ≤20、视频 ≤5、音频 ≤5，合计 ≤30；prompt ≤10000 字符；同时兼容 `muse（按秒计费）`（10/20/30/40s，≤4 图）与 `muse（按条计费）`（固定 10s，素材合计 ≤10）。
+| “保持产品一致”一句空话 | **双锁一致性契约**：产品物理不变量 + 人物身份证 |
+| 随手写“齐肩/桌面大小” | **Listing Spec Lock**：按 Listing 尺寸 ÷ Presenter height 算比例 |
+| 只禁 oversized 几个词 | **形态因子锁**：flat balloon / 2D flat sheet / 3D assembled 分开锁 |
+| 换品类就换一套模板 | **T1–T5 形态档位**：美妆、家居、3C、服饰、母婴、工具全类目通用 |
+| 写完凭感觉发 | **确定性校验脚本**：硬错误直接拦截，不交半成品 |
+| 只适配旧版 10 秒模型 | **v20：KK API Muse / Muse Video 2.0 实际参数**，含 10000 字符上限 |
 
 ---
 
-## 核心能力
+## v20.0.0 最新能力
 
-### ① 双锁一致性契约
+### Muse Video 2.0（KK API 核对）
 
-不是空泛地写「保持一致」——那句话模型会直接忽略。它拆成可观察的物理不变量：
+| 模型编码 | 用途 | 时长 / 默认 | 参考素材 | Prompt 上限 |
+|---|---|---|---|---|
+| `muse-video-2.0` | 文生视频 / 首帧图生视频 / 多素材参考 | 1–60 秒整数，默认 5 秒，步长 1 | 图片 ≤20、视频 ≤5、音频 ≤5，合计 ≤30；单个 ≤40 MiB | 最多 10000 字符 |
+| `muse-video-2.0-edit` | 保留动作/运镜，编辑风格、服装或背景 | 4–30 秒，默认 4 秒（成片秒数） | 原视频放 `videos[0]`；其余同标准版 | 最多 10000 字符 |
+| `muse-video-2.0-extend` | 从原视频最后一帧继续生成 | 4–30 秒，默认 4 秒（新增片段秒数） | 原视频放 `videos[0]`；其余同标准版 | 最多 10000 字符 |
 
-**产品锁**
-- 材质与透光性
-- 几何形状与比例
-- 颜色分区
-- 部件白名单（逐一点名，禁「各种配件」这类概括词）
-- 相对手掌的占比（**零数字尺寸**，天然规避平台 `Mismatch` 违规）
+- 固定输出：**720p**
+- 支持比例：16:9、9:16、1:1、4:3、3:4、21:9
+- 官方提示词引用：`@图片1`、`@视频1`、`@音频1`
+- 首帧图生视频：首帧放 `images`，并在 prompt 写 `@图片1 作为首帧`
+- 多素材参考：每个 `@` 素材必须声明角色；`@视频` 只参考运镜/动作/节奏，`@音频` 只参考音色/配乐/环境声
 
-**人物锁**
-- 身份锚点（年龄 / 脸型 / 发型 / 发色）
-- 固定发饰（抓夹、发圈——最容易中途消失的东西）
-- 固定耳饰
-- 衣着纹理
-- 穿戴物（安全带、围巾）
-- 神态纪律：只做自然微表情，禁夸张表情
+### 旧版 Muse 兼容
 
-### ② 真实视频蒸馏光学模型
+| 模型编码 | 时长 | 参考素材 | 比例 |
+|---|---|---|---|
+| `muse（按秒计费）` | 仅 10/20/30/40 秒 | 最多 4 张图片；0 视频/0 音频 | 1:1 / 16:9 / 9:16 / 4:3 / 3:4 |
+| `muse（按条计费）` | 固定 10 秒 | 图片/视频/音频各 ≤10，但**合计 ≤10** | 1:1 / 16:9 / 9:16 / 4:3 / 3:4 |
 
-从真机实拍的爆款带货视频里反推出「为什么它看着像真的」，固化成固定注入的光学底座：
+> 参数以 KK API 文档与 `GET https://docs.kkone.vip/api/models` 为准（2026-12-26 抓取）。完整表见 [references/kkone-muse-video-api.md](references/kkone-muse-video-api.md)。
 
-```
-Apple iPhone 17 Pro Max 主摄 · bt709 原生色彩
-深景深 · 自然自动曝光（窗外轻过曝 / 暗部细噪）
-单手举机呼吸漂移 · 手腕移动时轻微动态微糊
-零美颜 · 零滤镜 · 零棚拍打光
-```
+### 全类目 + 合规能力
 
-关键洞察：**真实感来自不完美。** 自然过曝、轻微动态糊、细微噪点——这些比任何「高清」「电影感」都有效。
-
-### ③ 三层动作安全分级
-
-穿模和「第三只手」不是靠禁令堵的，是靠动作设计避开的：
-
-| 层级 | 内容 | 规则 |
-|---|---|---|
-| **Tier 1** | 持续微动 | 呼吸、眨眼、发丝、手臂微晃 —— 默认层 |
-| **Tier 2** | 单一受控动作 | 每段只准 1 个（微倾、轻触、单指弹） |
-| **Tier 3** | 高危连续动作 | **默认封杀** —— 10 秒内禁止「拆盖+喷洒+换手+盖回」 |
-
-Tier 3 的封杀是核心：实测证明，10 秒里做连续拆装，必导致瓶盖丢失、瓶身变形、手指粘连。
-
-### ④ 双平台物理级硬隔离
-
-| 维度 | TikTok Shop 美区 | 中国抖音电商 |
-|---|---|---|
-| 提示词语言 | 纯英文 | 纯中文 |
-| 口播语种 | 美式英语 / 美西语 | 标准普通话 / 地方方言 |
-| 人设 | 北美本地创作者 | 中国本土真人 |
-| 场景 | 美式车内 / 家居 | 中国家庭客厅 / 私家车 |
-| 信任基调 | 生活切片、自我暴露 | 痛点直击、细节实证 |
-
-**严禁串台。** 英文提示词里塞中文口播，成片会出现「白种人面孔讲中式中文」这种一眼假的效果。
-
-### ⑤ 零违规防火墙
-
-内置确定性校验脚本，交付前自动拦截 7 类违规：
-
-- 价格与货币符号
-- 尺寸数字与单位（防 `Mismatch` / `SNAD` 扣分）
-- 夸大极限词
-- 医疗功效词
-- 抽象 AI 摄影词
-- 跨市场语种串台
-- 正向段误用否定词
-
-### ⑥ 24 项交付闸门
-
-不是建议，是门槛。分 6 组逐项过：
-
-```
-A 帧基 5 项    B 产品锁 5 项    C 人物锁 3 项
-D 场域 4 项    E 演进 5 项      F 闸门 2 项
-```
-
-过不了就改，不交半成品。
-
----
-
-## 5L 装配结构
-
-所有提示词按五层自上而下装配，每层只解决一类问题：
-
-```
-┌─────────────────────────────────────────────────────┐
-│  L1  帧基  Frame Base                               │
-│      画幅 / 时长 / 原生色彩基底                       │
-├─────────────────────────────────────────────────────┤
-│  L2  主体锁  Subject Lock                            │
-│      产品不变量 + 人物契约                            │
-├─────────────────────────────────────────────────────┤
-│  L3  场域  Set Field                                │
-│      环境 / 光源 / 静态杂物                           │
-├─────────────────────────────────────────────────────┤
-│  L4  演进  Beat Flow                                │
-│      0-3s 钩子 → 3-7s 实证 → 7-10s 收束              │
-├─────────────────────────────────────────────────────┤
-│  L5  闸门  Gate                                     │
-│      限制清单 + 合规声明                              │
-└─────────────────────────────────────────────────────┘
-```
-
-层与层之间不重叠。正向段只写「会发生什么」，所有禁止项集中在 L5，避免语义打架。
+- **Listing Spec Lock**：标题、SKU、Product form factor、Presenter height、尺寸、件数、材质、颜色、配件
+- **Product Form Factor Lock**：`2D flat sheet / flat balloon / 3D dimensional / 3D assembled / kit`
+- **Proportion Truth Lock**：`Derived scale anchor` 必须等于 `Listing 高度 ÷ Presenter height`（误差 >15% 拦截）
+- **Perspective Lock**：平视自然距离，禁止广角畸变/鱼眼/强迫透视/前景放大
+- **Quantity & Variant Lock**：精确件数、颜色、型号、配件，不多不少
+- **2D Flatness Lock**：毛毡树/墙贴/海报/平面气球保持扁平薄片，禁止假 3D
+- **TikTok 美区合规**：成人主导、儿童被动、防夸张清洗、Clean Footage、小黄车留白、品牌中性化
+- **社区准则 + 广告政策锁**：误导性宣称、假前后对比、保证/永久/无副作用/瞬间见效、假评论/假背书/假稀缺等
+- **重力锚定**：Support Lock / Contact Evidence / Depth Order / Scale Constancy
+- **双平台隔离**：美区纯英文 / 抖音纯中文，避免语种串台
 
 ---
 
 ## 快速开始
 
-### 调用
-
-在新对话里直接说需求即可：
-
-```
-用 muse-video-prompt-skill 帮我写电商带货提示词
-平台：TikTok 美区 / 抖音
-产品：（附图 + 品名）
-时长：10 秒 / 20 秒
-```
-
-### 你会收到什么
-
-固定四块结构：
-
-1. **一句话说明** —— 平台 / 品类档位 / 画幅 / 时长 / 语言
-2. **一致性锁表** —— 产品不变量 + 人物契约 + 手部分工 + 动作分级
-3. **提示词正文** —— 代码块，可直接复制
-4. **风险与合规提示** —— 2–4 条
-
-### 手动校验
+### 1. 安装（DSH）
 
 ```powershell
-python bin/validate_ecommerce_prompt.py --market us --file prompt.txt
-python bin/validate_ecommerce_prompt.py --market cn --file prompt.txt
+# 从仓库目录安装到本机技能目录
+powershell -ExecutionPolicy Bypass -File scripts/install.ps1
 ```
 
-零错误再投产。
+安装后新对话直接调用：
+
+```text
+使用 muse-video-prompt-skill
+```
+
+### 2. 复制一个调用模板
+
+**Muse Video 2.0 · 多素材参考（推荐）**
+
+```text
+使用 muse-video-prompt-skill 写 KK API Muse Video 2.0 美区带货提示词
+
+模型：muse-video-2.0
+模式：多素材参考
+参考素材：
+@图片1 = 产品主图
+@图片2 = 产品细节图
+@视频1 = 运镜/动作参考
+@音频1 = 成人女声音色参考
+共 4 个素材
+
+Listing 标题：...
+SKU：...
+Product form factor：3D dimensional
+Presenter height：165 cm
+Listing 尺寸：...
+件数/套装：...
+材质/颜色/配件：...
+
+输出：720p
+时长：30 秒
+画幅：9:16
+人设：35 岁美国妈妈，客厅
+要求：走美区 2026-12 合规 + 尺寸真实性 + 形态因子 + 社区准则/广告政策 + 重力锚定，prompt 控制在10000字符内
+```
+
+**Muse Video 2.0 · 首帧图生视频**
+
+```text
+使用 muse-video-prompt-skill 写 Muse Video 2.0 首帧图生视频提示词
+
+模型：muse-video-2.0
+模式：首帧图生视频
+首帧：@图片1（上传到 images，作为第一帧）
+
+Listing 规格：（标题、SKU、Product form factor、Presenter height、尺寸、件数、材质、颜色、配件）
+输出：720p
+时长：10 秒
+画幅：9:16
+要求：从首帧自然延续，保持产品 1:1 一致
+```
+
+**Muse Video 2.0 · 文生视频**
+
+```text
+使用 muse-video-prompt-skill 写 Muse Video 2.0 文生视频提示词
+
+模型：muse-video-2.0
+模式：文生视频
+产品描述：（写清产品外观、材质、颜色、形状、用途）
+Listing 规格：（Listing 信息）
+输出：720p
+时长：15 秒
+画幅：9:16
+```
+
+**Muse Video 2.0 · 编辑 / 续写**
+
+```text
+模型：muse-video-2.0-edit
+原视频：@视频1（放在 videos[0]）
+编辑要求：保留动作和运镜，改成水彩动画风格，服装改为红色外套
+输出：720p
+时长：10 秒
+```
+
+> 续写改用 `muse-video-2.0-extend`，`duration` 写“新增片段秒数”。
+
+**旧版 Muse**
+
+```text
+使用 muse-video-prompt-skill 写旧版 Muse 美区带货提示词
+模型：muse（按秒计费）   # 或 muse（按条计费）
+产品：（附图）
+Listing 规格：（Listing 信息）
+时长：20 秒
+画幅：9:16
+```
+
+### 3. 交付前校验（可选）
+
+```powershell
+python bin/validate_ecommerce_prompt.py --market us --model auto --file prompt.txt
+python bin/validate_ecommerce_prompt.py --market us --model muse2 --file muse2.txt
+python bin/validate_ecommerce_prompt.py --market us --model muse1 --file muse1.txt
+```
+
+零错误再投产。脚本会检查：
+- Muse2 Generation Lock / API model / 720p / 时长 / 参考素材
+- 提示词总长度 ≤10000 字符
+- Listing Spec Lock / 比例换算 / 形态因子 / 2D 平面锁
+- 美区成人主导 / 社区准则 / 广告误导性内容
+- 重力支撑 / 接触 / 深度层序 / 尺度守恒
 
 ---
 
-## 适用场景
+## 你会收到什么
+
+固定六块结构：
+
+1. **一句话说明**：模型编码 / 模式 / 平台 / T1–T5 档位 / 画幅 / 时长 / 语言
+2. **Muse Video 2.0 Generation Lock + Reference Manifest**：API model / 720p / duration / 参考素材计数 / 每个 @ 素材的角色
+3. **Listing 规格核对表**：标题、SKU、Product form factor、Presenter height、尺寸、件数、材质、颜色、配件
+4. **重力 + 合规 + 一致性锁表**：支撑方式、接触证据、深度层序、尺度基准、数量、成人主导、透视方案、产品不变量、人物身份证、运镜方案
+5. **可直接复制的提示词正文**（代码块）
+6. **风险与合规提示**：AIGC 标签 / 参考素材裁剪 / 锁脸边界 / 画后比例复测提醒
+
+---
+
+## 适用 / 不适用
 
 | ✅ 适合 | ❌ 不适合 |
 |---|---|
-| 电商带货短视频提示词（全类目） | 需要生成视频本身 |
-| 产品图与成片一致性要求高 | 需要强锁脸（换 Seedance / H3） |
-| TikTok 美区 / 抖音双平台投放 | 需要精确 30 秒时间轴 |
-| 需要规避平台违规扣分 | 需要剪辑、拼接、配音 |
-| 需要可复用的提示词模板体系 | — |
+| 电商带货短视频提示词（全类目） | 需要直接生成、剪辑、配音、拼接视频 |
+| TikTok Shop 美区 / 中国抖音双平台 | 需要 100% 锁脸（模型能力边界，建议强参考通道） |
+| 产品图与成片一致性要求高 | 需要替代平台官方广告审核或法务合规审核 |
+| 需要规避尺寸/形态/社区准则/广告误导扣分 | 需要生成非带货类影视短片（请用对应导演 Skill） |
+| 想复用一套可审计的提示词质量体系 | 需要保证任何模型输出 100% 无违规（最终以成片与平台审核为准） |
 
 ---
 
-## 目录结构
+## 适用类目
 
-```
+- 家居日用、节庆装饰、毛毡树/墙贴/平面气球
+- 美妆个护、香水、精华、面霜、美容仪
+- 3C 数码、充电线、支架、小家电
+- 服饰鞋包、母婴玩具、食品饮料
+- 工具汽配、露营装备、办公用品
+
+**换类目不需要换 Skill**：换产品图、Listing 字段和 `Product form factor` 即可；合规与校验规则全局生效。
+
+---
+
+## 仓库结构
+
+```text
 muse-video-prompt-skill/
-├── SKILL.md                              # 入口：24 条铁律 + 工作流
-├── CONSTITUTION.md                       # 六条设计原则
+├── SKILL.md                              # 入口：30 条铁律 / 8 组 / 工作流
 ├── README.md
-├── CHANGELOG.md                          # 版本演进记录
-├── LICENSE
-│
-├── references/                           # 按需加载的领域知识
-│   ├── ecommerce-universal-engine.md     # ★ 一致性协议 + 重力锚定 + 尺寸真实性协议
-│   ├── prompt-template.md                # ★ 5L 装配结构 + 47 项闸门 + Listing Spec Lock
-│   ├── douyin-vs-tiktok-rules.md         # ★ 双平台隔离矩阵 + 钩子库 + 合规红线
-│   ├── tiktok-us-compliance-2026-12.md   # ★ 美区 2026-12 合规架构（22 项自检）
-│   ├── tiktok-us-size-fidelity-2026-12.md # ★ 美区尺寸与比例真实性专项（2026-12-20）
-│   ├── tiktok-us-community-ad-2026-12.md # ★ TikTok 社区准则 + 广告误导性内容政策（2026-12-21）
-│   ├── personal-defaults.md              # 默认项全表
-│   ├── consistency.md                    # 人物一致性写法
-│   ├── dialogue.md                       # 四档语种与台词写法
-│   ├── model-notes.md                    # 能力边界 → 写法要求
-│   ├── stitch-workflow.md                # 多段拆段指南
-│   ├── integration.md                    # 与上下游工具衔接
-│   ├── muse-video-2.md                   # ★ Muse Video 2.0 三模式 + edit/extend + 720p + 10000字符
-│   ├── kkone-muse-video-api.md           # ★ KK API Muse / Muse Video 2.0 实际参数与 10000 字符限制
-│   └── cases/                            # 实测病理复盘库
-│       ├── INDEX.md
-│       ├── cases-2026-11-07.md
-│       ├── cases-2026-11-10-felt-tree.md
-│       └── cases-2026-11-13-beauty-perfume.md
-│
-├── assets/                               # 图片资源
-│   ├── wechat-contact.jpg                # 作者微信二维码
-│   └── reward-qr.jpg                     # 赞赏码
-│
-├── bin/                                  # 确定性工具
-│   ├── validate_ecommerce_prompt.py      # ★ 违规与一致性硬检
-│   ├── extract_frames.py                 # 抽帧自查
-│   └── stitch.py                         # 多段无损拼接
-│
-└── scripts/
-    ├── install.ps1                       # 安装到 DSH 技能目录
-    └── sync_to_github.ps1                # 一键同步到云端仓库
+├── CHANGELOG.md                          # 版本演进
+├── LICENSE                               # MIT
+├── references/
+│   ├── kkone-muse-video-api.md           # ★ KK API Muse / Muse2 实际参数表
+│   ├── muse-video-2.md                   # ★ Muse2 三模式 + edit/extend + 10000字符
+│   ├── tiktok-us-compliance-2026-12.md   # ★ 美区合规（22 项自检）
+│   ├── tiktok-us-size-fidelity-2026-12.md# ★ 尺寸比例真实性
+│   ├── tiktok-us-community-ad-2026-12.md # ★ 社区准则 + 广告政策
+│   ├── ecommerce-universal-engine.md     # ★ 一致性 + 重力 + 协议 12
+│   ├── prompt-template.md                # ★ 5L 模板 + 47 项闸门
+│   ├── model-notes.md                    # 模型能力边界
+│   ├── personal-defaults.md / consistency.md / dialogue.md
+│   └── cases/                            # 实测翻车复盘
+├── bin/
+│   ├── validate_ecommerce_prompt.py      # ★ 确定性硬检
+│   ├── extract_frames.py
+│   └── stitch.py
+├── scripts/
+│   ├── install.ps1
+│   └── sync_to_github.ps1
+└── assets/                               # 联系 / 赞赏二维码
 ```
 
 ---
 
-## 品类自适应
+## 实测与质量
 
-提示词不写死品类，按 **T1–T5 形态档位** 自动套用对应的交互语法：
+- 美区 51 inch flat balloon 违规复盘 → 新增 **Product Form Factor Lock + Scale Guard**
+- 40.5"x27.5" DIY 毛毡树尺寸违规复盘 → 新增 **比例换算一致性校验**
+- TikTok 社区准则/广告误导性内容 → 新增 **Community & Ad Integrity Lock**
+- KK API 参数核对 → 新增 **edit / extend / 默认 5 秒 / 10000 字符上限 / 20 图 + 5 视频 + 5 音频**
+- 美区紧凑模板约 7555 字符；Muse2 多素材样例 7687 字符通过校验
+- 11688 字符、61 秒、1080p、31 个素材、缺 First-Frame Lock、缺 Reference Manifest 均能被校验脚本拦截
 
-| 档位 | 典型品类 | 交互强制语法 |
-|---|---|---|
-| **T1** 微型件 | 口红、耳饰、挂饰单片 | 单指捏持外缘，禁双手叠抓 |
-| **T2** 瓶罐手持 | 香水、水杯、精华、吹风机 | 单手托中下段，标签朝镜头 |
-| **T3** 织物柔软件 | 床品、毯子、衣物、收纳袋 | 家居比例参照，边缘花纹冻结 |
-| **T4** 悬挂长条件 | 墙贴、拖把、灯串、晾衣架 | 本体固定，单手操作局部 |
-| **T5** 车载固定件 | 杯架、空气炸锅、显示器 | 本体卡紧，只演示局部交互 |
-
-换品类只换档位，一致性协议不变。
-
----
-
-## 实测案例库
-
-每次翻车都沉淀成案例卡，记录「现象 → 根因 → 根治锁」：
-
-- **毛毡圣诞树 20s** —— 查出 5 大偏差：脑补蘑菇笑脸花、漏掉核心配件、撕贴时挂饰融化、双手交叠、正脸蜡像感
-- **美妆香水 VOYAGE NILLA** —— 查出 4 大偏差：表情夸张发胀、瓶盖消失、标签不可读、闭眼狂笑塑料牙
-- **抽真空袋 15s** —— 绝对化断言改个人经验句式、1:1 产品物理锚定
+> 详细演进见 [CHANGELOG.md](CHANGELOG.md)；参数核对见 [references/kkone-muse-video-api.md](references/kkone-muse-video-api.md)。
 
 ---
 
 ## 常见问题
 
-**Q：为什么提示词里不许写尺寸数字？尺寸不符怎么防？**
-A：TikTok Shop 会比对视频里的产品视觉比例与后台 Listing 参数。写了尺寸，AI 稍微画大一点就判「货不对板」，一次扣 8 分。正确做法不是随手写「一只手能握住」这类锚点，而是先读取 Listing 的真实尺寸，按「产品高度 ÷ 成人/参照物真实尺寸」换算比例，写进 `[Listing Spec Lock]` 元数据块，并锁死平视透视、SKU/数量、2D 平面真实性；成片后按像素比例复测（误差 ≤ ±10%）。Listing 尺寸未知时禁止编造，改用中性无参照构图。
+**Q：它是什么模型都能用吗？**  
+A：当前专门适配 Muse Video 2.0 家族（`muse-video-2.0` / `-edit` / `-extend`）与旧版 `muse（按秒计费）` / `muse（按条计费）`；提示词质量规则可迁移，但模型参数需以对应平台文档为准。
 
-**Q：为什么不建议在 10 秒里做开盖又盖回？**
-A：实测必崩。10 秒内连续拆装会导致瓶盖丢失、瓶身变形、手指粘连。要展示开盖状态，拆成独立一段，以「已开盖」开场。
+**Q：为什么美区必须填 Listing 尺寸和 Product form factor？**  
+A：这不是“写不写数字”的问题。平台看的是成片视觉是否与 Listing 一致；Listing 尺寸未知或形态分类错误是真实扣分原因。v20 对缺失尺寸/形态直接硬拦截。
 
-**Q：美区提示词能用中文写吗？**
-A：不建议。一是模型对英文的物理与光学描述理解更准；二是语种混用容易带出中式叙事节奏，成片不像美区本地内容。
+**Q：为什么提示词限制 10000 字符？**  
+A：KK API 的 `muse-video-2.0` / `-edit` / `-extend` 的 `prompt` 最多 10000 字符。模板已压缩，脚本会检查整个 prompt 字符串。
 
-**Q：能保证产品和人物 100% 一致吗？**
-A：不能，这是模型能力边界。本 Skill 做的是把能控的部分控到极致——物理不变量、部件白名单、穿戴物点名、动作分级、47 项闸门。要真正锁脸，换强参考通道。
-
-**Q：我换品类还要改 Skill 吗？**
-A：不用。按 T1–T5 判定档位，套对应交互语法即可。
+**Q：能保证生成的视频不违规吗？**  
+A：提示词层已把可机检的 Listing、形态、比例、社区准则、广告政策、Muse2 参数全部前置锁死；平台最终判定看生成模型输出的实际画面，因此投放前仍要过画后复测与人工审核。
 
 ---
 
-## 版本
+## 支持作者
 
-当前版本 **v20.0.0-kkone-muse-params**，完整演进见 [CHANGELOG.md](CHANGELOG.md)。
-
----
-
-## 交流与支持
-
-### 联系作者
+如果这个项目帮你省下了时间，欢迎点一个 ⭐ Star，让更多做电商视频的人看到。
 
 <p align="center">
-  <img src="assets/wechat-contact.jpg" width="300" alt="作者微信二维码">
+  <img src="assets/wechat-contact.jpg" width="260" alt="作者微信二维码">
 </p>
 
-扫码添加微信，交流 Muse 提示词写法、电商带货视频落地经验。
-
-添加时建议备注「Muse」，方便识别。
-
-### 赞赏支持
+扫码添加微信，交流 Muse 提示词写法与电商带货视频落地经验；添加时建议备注「Muse」。
 
 <p align="center">
-  <img src="assets/reward-qr.jpg" width="300" alt="赞赏码">
+  <img src="assets/reward-qr.jpg" width="260" alt="赞赏码">
 </p>
 
 <p align="center"><i>「祝福的人都发财！」</i></p>
 
-如果这个项目帮你省下了时间，可以扫码请作者喝杯咖啡。完全自愿，不影响任何功能。
-
-### 说明
-
-- 本项目**完全免费开源**，所有功能、文档、脚本均可自由使用
-- 赞赏属自愿行为，**不构成任何付费服务或购买关系**
-- 扫码添加微信仅为技术交流，**不承诺一对一答疑或定制开发**
-- 不通过任何渠道售卖本项目的代码、教程或「内部版」
+- 本项目完全免费开源，所有功能、文档、脚本均可自由使用
+- 赞赏完全自愿，不构成付费服务或购买关系
+- 扫码添加微信仅为技术交流，不承诺一对一答疑或定制开发
+- 不通过任何渠道售卖本项目代码、教程或「内部版」
 
 ---
 
@@ -320,45 +322,22 @@ A：不用。按 T1–T5 判定档位，套对应交互语法即可。
 
 本项目以 **MIT License** 发布，允许自由使用、修改、商用与再分发。
 
-**但有一条硬性要求：**
+任何复制、分发、衍生或二次发布的版本，**必须保留版权声明与来源**：
 
-> 任何复制、分发、衍生或二次发布的版本，**必须保留本项目的版权声明**：
->
-> ```
-> Copyright (c) 2026 Ayanlin1688
-> https://github.com/Ayanlin1688/muse-Tiktok-Skill
-> ```
->
-> 并在你的项目说明、文档或致谢页面中**明确标注来源**，注明本项目名称与仓库地址。
+```text
+Copyright (c) 2026 Ayanlin1688
+https://github.com/Ayanlin1688/muse-Tiktok-Skill
+```
 
-具体来说：
-
-| 场景 | 你需要做的事 |
-|---|---|
-| 自己用 / 团队内部用 | 无需额外操作 |
-| 二次修改后自己用 | 保留 `LICENSE` 文件原样 |
-| 发布到自己的仓库 | `LICENSE` 保留、README 标注来源链接 |
-| 打包成插件 / 工具分发 | 分发物内附带 `LICENSE`，说明页标注来源 |
-| 商用交付给客户 | 交付说明中注明来源 |
-| 对外教学 / 引流材料 | 显著位置标注原作者与仓库地址 |
-
-**不允许的做法：**
-
-- 删除或替换 `LICENSE` 中的版权声明
-- 抹去作者署名后声称是自己原创
-- 仅修改少量文字就改换项目名发布
-
-发现盗用可向 GitHub 提交 DMCA 下架申请。保留以上信息既是法律要求，也是对工程投入的基本尊重。
+- 自己用/团队内部用：保留 `LICENSE` 即可
+- 发布到自己的仓库 / 打包分发 / 商用交付 / 对外教学：README 或说明页明确标注来源链接
+- 请勿删除或替换 LICENSE 中的版权声明、抹去作者署名或声称原创
 
 ---
 
 ## License
 
 [MIT](LICENSE) © 2026 Ayanlin1688
-
-引用时请保留上方的 [`LICENSE`](LICENSE) 文件与「使用与署名要求」章节。
-
----
 
 <p align="center">
   <sub>只产提示词，把生成交给你自己的工具。</sub>

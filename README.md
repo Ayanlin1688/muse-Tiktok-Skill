@@ -1,8 +1,9 @@
 <h1 align="center">Muse Video Prompt Skill</h1>
 
 <p align="center">
-  <b>全类目电商带货提示词 Skill · TikTok Shop 美区 + 抖音</b><br/>
-  <sub>国内抖音电商（平台规则 + 中国法律 / 普通话 & 方言真人化口播）+ 美区 TikTok Shop 双平台 · 支持 Muse Video 2.0 与旧版 Muse · 只产提示词，不生成视频</sub>
+  <b>做电商带货视频，先把最容易亏钱的坑堵掉。</b><br/>
+  <sub>抖音 + TikTok 美区双平台提示词 Skill · 平台规则/广告法合规 · Listing 尺寸与形态锁 · 普通话/方言真人化口播 · 确定性校验脚本</sub><br/>
+  <sub>把「产品图 + Listing + 一句话需求」变成可直接粘贴的提示词；只产提示词，不生成视频。</sub>
 </p>
 
 <p align="center">
@@ -11,6 +12,7 @@
   <img alt="market" src="https://img.shields.io/badge/TikTok%20US%20%2B%20Douyin-green">
   <img alt="Douyin rules" src="https://img.shields.io/badge/Douyin-Platform%20%2B%20Law-red">
   <img alt="prompt only" src="https://img.shields.io/badge/Prompt--Only-8A2BE2">
+  <img alt="open source" src="https://img.shields.io/badge/Open%20Source-Yes-brightgreen">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-lightgrey">
   <img alt="GitHub stars" src="https://img.shields.io/github/stars/Ayanlin1688/muse-Tiktok-Skill?style=social">
 </p>
@@ -30,6 +32,18 @@
 
 ---
 
+## 30 秒自测：你是不是它的目标用户
+
+- 你在做 **TikTok Shop 美区**，怕尺寸/形态不符被判 `Product Mismatch`、被扣分限流？
+- 你在做 **国内抖音电商**，怕极限词、功效、价格/优惠、虚假销量踩平台或广告法红线？
+- 你想要 **普通话或地方方言**口播，但不想写成“播音腔 + 广告稿”？
+- 你想要一个 **能装进本地 Agent、带校验脚本、可审计** 的开源 Skill，而不是再收藏一堆零散提示词模板？
+- 你希望先出 **美区英文版 + 抖音中文版** 两套独立提示词，再由你选平台发布？
+
+如果中 1 条以上，往下看；如果全中，直接点右上角 Star。
+
+---
+
 ## 为什么值得 Star
 
 | 普通提示词写法 | 本 Skill 的写法 |
@@ -39,7 +53,7 @@
 | 只禁 oversized 几个词 | **形态因子锁**：flat balloon / 2D flat sheet / 3D assembled 分开锁 |
 | 换品类就换一套模板 | **T1–T5 形态档位**：美妆、家居、3C、服饰、母婴、工具全类目通用 |
 | 写完凭感觉发 | **确定性校验脚本**：硬错误直接拦截，不交半成品 |
-| 只适配旧版 10 秒模型 | **v21：KK API Muse / Muse Video 2.0 实际参数**，含 10000 字符上限 |
+| 只适配旧版 10 秒模型 | **v21：Muse Video 2.0 实际参数**，含 10000 字符上限 |
 | 国内规则只有几条极限词 | **抖音平台规则 + 中国法律双层约束**：价格/促销、虚假宣传、功效、受管制类目门禁、AI 内容标识 |
 | 口播只有普通话播音稿 | **真人化普通话 + 常用方言**：短句/停顿/换气/轻微自我修正，方言口语写法 + 普通话对照 |
 
@@ -59,9 +73,7 @@
 
 > 抖音合规来源、日期与类目门禁见 [references/douyin-ecommerce-compliance-2026-12.md](references/douyin-ecommerce-compliance-2026-12.md)；口播写法见 [references/dialogue.md](references/dialogue.md)。
 
-### Muse Video 2.0 / KK API（v20 起）
-
-### Muse Video 2.0（KK API 核对）
+### Muse Video 2.0 最新能力
 
 | 模型编码 | 用途 | 时长 / 默认 | 参考素材 | Prompt 上限 |
 |---|---|---|---|---|
@@ -82,7 +94,7 @@
 | `muse（按秒计费）` | 仅 10/20/30/40 秒 | 最多 4 张图片；0 视频/0 音频 | 1:1 / 16:9 / 9:16 / 4:3 / 3:4 |
 | `muse（按条计费）` | 固定 10 秒 | 图片/视频/音频各 ≤10，但**合计 ≤10** | 1:1 / 16:9 / 9:16 / 4:3 / 3:4 |
 
-> 参数以 KK API 文档与 `GET https://docs.kkone.vip/api/models` 为准（2026-12-26 抓取）。完整表见 [references/kkone-muse-video-api.md](references/kkone-muse-video-api.md)。
+> 参数以公开模型文档为准；完整参数说明见 [references/muse-video-2.md](references/muse-video-2.md)。
 
 ### 全类目 + 合规能力
 
@@ -152,7 +164,7 @@ powershell -ExecutionPolicy Bypass -File scripts/install.ps1
 **Muse Video 2.0 · 多素材参考（推荐）**
 
 ```text
-使用 muse-video-prompt-skill 写 KK API Muse Video 2.0 美区带货提示词
+使用 muse-video-prompt-skill 写 Muse Video 2.0 美区带货提示词
 
 模型：muse-video-2.0
 模式：多素材参考
@@ -297,7 +309,6 @@ muse-video-prompt-skill/
 ├── CHANGELOG.md                          # 版本演进
 ├── LICENSE                               # MIT
 ├── references/
-│   ├── kkone-muse-video-api.md           # ★ KK API Muse / Muse2 实际参数表
 │   ├── douyin-ecommerce-compliance-2026-12.md # ★ 抖音平台规则 + 中国法律双层规则
 │   ├── muse-video-2.md                   # ★ Muse2 三模式 + edit/extend + 10000字符
 │   ├── tiktok-us-compliance-2026-12.md   # ★ 美区合规（22 项自检）
@@ -328,14 +339,14 @@ muse-video-prompt-skill/
 - 美区 51 inch flat balloon 违规复盘 → 新增 **Product Form Factor Lock + Scale Guard**
 - 40.5"x27.5" DIY 毛毡树尺寸违规复盘 → 新增 **比例换算一致性校验**
 - TikTok 社区准则/广告误导性内容 → 新增 **Community & Ad Integrity Lock**
-- KK API 参数核对 → 新增 **edit / extend / 默认 5 秒 / 10000 字符上限 / 20 图 + 5 视频 + 5 音频**
+- Muse Video 2.0 参数核对 → 新增 **edit / extend / 默认 5 秒 / 10000 字符上限 / 20 图 + 5 视频 + 5 音频**
 - 美区紧凑模板约 7555 字符；Muse2 多素材样例 7687 字符通过校验
 - 11688 字符、61 秒、1080p、31 个素材、缺 First-Frame Lock、缺 Reference Manifest 均能被校验脚本拦截
 - 抖音规则：平台规则 + 法律双层（含 2026-12-23 严重违规营销细则、2026-12-28 核对）
 - 抖音口播：普通话正例 + 四川话/普通话对照正例通过；绝对化、医疗功效、价格违规、机械播音腔、超长句、英文口播、方言缺对照、受管制类目门禁缺失均被拦截
 - 回归测试：`python -m unittest discover -s tests -v`（13 项通过）
 
-> 详细演进见 [CHANGELOG.md](CHANGELOG.md)；参数核对见 [references/kkone-muse-video-api.md](references/kkone-muse-video-api.md)。
+> 详细演进见 [CHANGELOG.md](CHANGELOG.md)；Muse Video 2.0 参数说明见 [references/muse-video-2.md](references/muse-video-2.md)。
 
 ---
 
@@ -345,10 +356,10 @@ muse-video-prompt-skill/
 A：当前专门适配 Muse Video 2.0 家族（`muse-video-2.0` / `-edit` / `-extend`）与旧版 `muse（按秒计费）` / `muse（按条计费）`；提示词质量规则可迁移，但模型参数需以对应平台文档为准。
 
 **Q：为什么美区必须填 Listing 尺寸和 Product form factor？**  
-A：这不是“写不写数字”的问题。平台看的是成片视觉是否与 Listing 一致；Listing 尺寸未知或形态分类错误是真实扣分原因。v20 对缺失尺寸/形态直接硬拦截。
+A：这不是“写不写数字”的问题。平台看的是成片视觉是否与 Listing 一致；Listing 尺寸未知或形态分类错误是真实扣分原因。当前版本对缺失尺寸/形态直接硬拦截。
 
 **Q：为什么提示词限制 10000 字符？**  
-A：KK API 的 `muse-video-2.0` / `-edit` / `-extend` 的 `prompt` 最多 10000 字符。模板已压缩，脚本会检查整个 prompt 字符串。
+A：Muse Video 2.0 的 `muse-video-2.0` / `-edit` / `-extend` 的 `prompt` 最多 10000 字符。模板已压缩，脚本会检查整个 prompt 字符串。
 
 **Q：能保证生成的视频不违规吗？**  
 A：提示词层已把可机检的 Listing、形态、比例、社区准则、广告政策、Muse2 参数全部前置锁死；平台最终判定看生成模型输出的实际画面，因此投放前仍要过画后复测与人工审核。
@@ -357,7 +368,7 @@ A：提示词层已把可机检的 Listing、形态、比例、社区准则、�
 
 ## 支持作者
 
-如果这个项目帮你省下了时间，欢迎点一个 ⭐ Star，让更多做电商视频的人看到。
+如果这个项目让你少改一遍提示词、少一次返工、少一个合规隐患，欢迎点一个 ⭐ Star，让更多做电商视频的人看到。Star 不收费，但对开源作者是继续更新的最大反馈。
 
 <p align="center">
   <img src="assets/wechat-contact.jpg" width="260" alt="作者微信二维码">
